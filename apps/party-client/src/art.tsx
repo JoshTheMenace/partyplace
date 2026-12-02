@@ -11,6 +11,7 @@ export const gameLooks: Record<string, { tone: 'sun' | 'coral' | 'sky' | 'lime' 
   'blockwild': { tone: 'lime', verb: 'Mine. Build. Make a world.' }, 'kitchen-rush': { tone: 'coral', verb: 'A little heat. A lot of teamwork.' },
   'hijinks': { tone: 'grape', verb: 'Scribble. Fib. Steal the show.' },
   'trolley-court': { tone: 'sky', verb: 'Stack the tracks. Plead your case. Pull the lever?' },
+  'wall-gremlins': { tone: 'grape', verb: 'One in the glasses. The rest in the walls.' },
 };
 export function GameArt({ id, className = '' }: { id: string; className?: string }) {
   if (id === 'inkwave') return <img src="/games/inkwave/assets/stages/tidewater-day.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
@@ -37,6 +38,9 @@ export function GameArt({ id, className = '' }: { id: string; className?: string
         <path d="M226 58q0-18 12-18t12 18Zm32 0q0-18 12-18t12 18Z" fill="var(--kp-sky)"/><circle cx="238" cy="30" r="8" fill="var(--kp-sky)"/><circle cx="270" cy="30" r="8" fill="var(--kp-sky)"/><circle cx="238" cy="76" r="8" fill="var(--kp-coral)"/><path d="M226 104q0-18 12-18t12 18Z" fill="var(--kp-coral)"/>
         <path d="M22 52h82a8 8 0 0 1 8 8v32H14V60a8 8 0 0 1 8-8Z" fill="var(--kp-coral)"/><path d="M26 61h18v14H26Zm28 0h18v14H54Zm28 0h18v14H82Z" fill="var(--kp-cream)"/><path d="M64 52 48 30" fill="none"/><circle cx="34" cy="97" r="8" fill="var(--kp-ink)"/><circle cx="92" cy="97" r="8" fill="var(--kp-ink)"/>
         <path d="M146 126h26" fill="none"/><path d="m159 124 12-36" fill="none" strokeWidth="6"/><circle cx="172" cy="84" r="8" fill="var(--kp-sun)"/></>}
+      {id === 'wall-gremlins' && <><path d="M58 114V20h184v94M104 114V64h46M150 20v44M196 114V70" fill="none" strokeWidth="7"/>
+        <rect x="112" y="80" width="30" height="20" rx="8" fill="var(--kp-cream)"/><rect x="150" y="80" width="30" height="20" rx="8" fill="var(--kp-cream)"/><path d="M142 88h8M112 88l-10-6m78 6 10-6" fill="none"/>
+        <circle cx="214" cy="44" r="6" fill="var(--kp-lime)"/><circle cx="231" cy="44" r="6" fill="var(--kp-lime)"/><path d="m82 34 4 9 10 1-8 6 3 10-9-5-9 5 3-10-8-6 10-1Z" fill="var(--kp-sun)"/></>}
       {id === 'kitchen-rush' && <><path d="M86 65h115l-8 43H94Z" fill="var(--kp-coral)"/><ellipse cx="143" cy="65" rx="57" ry="12" fill="var(--kp-cream)"/><path d="m87 74-19-4m132 4 20-4M113 107h58" fill="none"/><path d="M127 34v-9c-19 1-19-22-3-22 7-16 31-14 38 0 22-3 25 21 6 23v13Z" fill="var(--kp-cream)"/><path d="m127 31 41 4m-53 14 7 6m42-8-6 8m-20-9 3 9" fill="none"/><path d="m107 120 8-8 9 8m26 0 8-8 9 8" fill="none" stroke="var(--kp-sun)"/><path d="m225 30-15 24m4-30 20 12" fill="none" stroke="var(--kp-lime)"/></>}
     </g>
   </svg>;

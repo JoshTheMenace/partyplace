@@ -20,6 +20,14 @@ import { manifest as hijinksManifest } from '../../../packages/games/hijinks/src
 import { rules as hijinksRules } from '../../../packages/games/hijinks/src/server';
 import { manifest as trolleyManifest } from '../../../packages/games/trolley-court/src/manifest';
 import { rules as trolleyRules } from '../../../packages/games/trolley-court/src/server';
+import { manifest as teapotManifest } from '../../../packages/games/teapot-tiptoe/src/manifest';
+import { rules as teapotRules } from '../../../packages/games/teapot-tiptoe/src/server';
+import { manifest as splatManifest } from '../../../packages/games/duck-duck-splat/src/manifest';
+import { rules as splatRules } from '../../../packages/games/duck-duck-splat/src/server';
+import { manifest as thinAirManifest } from '../../../packages/games/thin-air/src/manifest';
+import { rules as thinAirRules } from '../../../packages/games/thin-air/src/server';
+import { manifest as gremlinsManifest } from '../../../packages/games/wall-gremlins/src/manifest';
+import { rules as gremlinsRules } from '../../../packages/games/wall-gremlins/src/server';
 import type { RegisteredGame } from './room-server';
 import { manifest as settlersManifest } from '../../../packages/games/island-settlers/src/manifest';
 import { rules as settlersRules } from '../../../packages/games/island-settlers/src/server';
@@ -38,8 +46,13 @@ export const games: RegisteredGame[] = [
   { manifest: blockwildManifest, rules: blockwildRules }, { manifest: kitchenManifest, rules: kitchenRules },
   { manifest: hijinksManifest, rules: hijinksRules, actionLimits: { perPlayer: 256, maxBytes: 32768, history: 'window' } },
   { manifest: trolleyManifest, rules: trolleyRules, actionLimits: { perPlayer: 1024, maxBytes: 1024, history: 'window' } },
+  { manifest: gremlinsManifest, rules: gremlinsRules, actionLimits: { perPlayer: 256, maxBytes: 256, history: 'window' } },
+  { manifest: teapotManifest, rules: teapotRules, actionLimits: { perPlayer: 256, maxBytes: 256, history: 'window' } },
+  { manifest: splatManifest, rules: splatRules, actionLimits: { perPlayer: 256, maxBytes: 1024, history: 'window' } },
+  { manifest: thinAirManifest, rules: thinAirRules, actionLimits: { perPlayer: 256, maxBytes: 512, history: 'window' } },
 ];
 /** Installed games by id with their manifest roster, for catalog validation. Read after the QA fixture below registers. */
 export const rosters = () => new Map(games.map(game => [game.manifest.id, game.manifest.players]));
 
 if (process.env.PARTY_QA === '1') { const [{ manifest }, { rules }] = await Promise.all([import('../../../packages/games/scene-lab/src/manifest'), import('../../../packages/games/scene-lab/src/server')]); games.push({ manifest, rules }, await import('./crowd-lab')); }
+if (process.env.PARTY_QA === '1') { const [{ manifest }, { rules }] = await Promise.all([import('../../../packages/games/xr-lab/src/manifest'), import('../../../packages/games/xr-lab/src/server')]); games.push({ manifest, rules }); }

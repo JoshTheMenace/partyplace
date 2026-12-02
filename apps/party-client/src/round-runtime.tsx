@@ -18,7 +18,7 @@ export function RoundRuntime({ module, room, snapshot, playerId, isHost, connect
   const setInput = useCallback((input: unknown) => { if (!blockedRef.current) session.setInput(input); }, [session]);
   const sendAction = useCallback((action: unknown) => blockedRef.current ? Promise.resolve({ accepted: false, reason: 'Turn your phone sideways to play.' }) : session.sendAction(action), [session]);
   useLayoutEffect(() => { if (blocked) { session.releaseInput(); if (document.pointerLockElement) document.exitPointerLock(); } }, [blocked, session]);
-  const active = !playerId || room.activePlayerIds.includes(playerId), needsScene = usesScene(module, isHost ? 'display' : role, active);
+  const active = !playerId || room.activePlayerIds.includes(playerId), needsScene = usesScene(module, isHost ? 'display' : role, active, { playerId, lobbyChoice: room.players.find(item => item.id === playerId)?.lobbyChoice });
   useEffect(() => {
     if (!connected || !room.roundId) return;
     const scope = new ResourceScope(), roundId = room.roundId;

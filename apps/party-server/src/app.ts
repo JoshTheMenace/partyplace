@@ -1,6 +1,7 @@
 import { serveStaticFile } from './static-response';
 import { serveWorldSave } from './world-http';
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { createServer as createSecureServer } from 'node:https';
 import { existsSync, statSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { createRoomHub } from './room-hub';
@@ -11,6 +12,10 @@ import { readCatalog } from './catalog';
 /** One HTTP+WebSocket application for both the hosted service and the packaged local host. */
 export type PartyAppOptions = {
   port: number; assetRoot: string; saveRoot: string; catalogPath?: string; publicOrigin?: string; qa?: boolean;
+  /** Opt-in second listener for the same rooms over https, which WebXR headsets need. Plain http is unchanged. */
+  tls?: { key: string; cert: string };
+  /** Test clock for every room (scripted demos step time); production uses the wall clock. */
+  now?: () => number;
   /** Present only in the packaged local host: enables the loopback-only stop endpoint and labels responses. */
   local?: { instanceId: string; stopToken: string; onStop(): void };
 };
@@ -36,7 +41,7 @@ export function authorizesLocalStop(request: { socket: { remoteAddress?: string 
 export function createPartyApp(options: PartyAppOptions) {
   const { port, assetRoot: root, publicOrigin, local } = options;
   const hostKind = local ? 'local' : 'hosted';
-  const server = createServer((request, response) => {
+  const handle = (request: IncomingMessage, response: ServerResponse) => {
     let pathname: string;
     try { pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname); } catch { response.writeHead(400).end('Invalid URL'); return; }
     if (pathname === '/kart-party' || pathname === '/kart-party/') { const query = new URL(request.url ?? '/', 'http://localhost').search; response.writeHead(302, { Location: query ? `/${query}` : '/games/kart-party' }).end(); return; }
@@ -55,7 +60,12 @@ export function createPartyApp(options: PartyAppOptions) {
     if (request.method !== 'GET' && request.method !== 'HEAD') { response.writeHead(405).end('Use GET'); return; }
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Cache-Control', 'no-cache');
-    if (pathname === '/api/addresses') { response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify({ ...(publicOrigin ? { urls: [publicOrigin], preferredUrl: publicOrigin } : discoverPartyAddresses(port, undefined, request.headers.host, request.socket.localAddress, (server.address() as { address?: string } | null)?.address)), host: hostKind })); return; }
+    if (pathname === '/api/addresses') {
+      const found = publicOrigin ? { urls: [publicOrigin], preferredUrl: publicOrigin } : discoverPartyAddresses(port, undefined, request.headers.host, request.socket.localAddress, (server.address() as { address?: string } | null)?.address);
+      // Where a WebXR headset can join: the same hosts on the https listener, or a public https origin.
+      const securePort = (secureServer?.address() as { port?: number } | null)?.port, secureUrls = publicOrigin ? [publicOrigin].filter(url => url.startsWith('https:')) : securePort ? found.urls.map(url => `https://${new URL(url).hostname}:${securePort}`) : [];
+      response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify({ ...found, secureUrls, securePort: securePort ?? null, host: hostKind })); return;
+    }
     if (pathname === '/api/catalog') {
       response.setHeader('Content-Type', 'application/json'); response.setHeader('Cache-Control', 'no-store');
       void readCatalog(options.catalogPath, rosters()).then(sources => response.end(JSON.stringify({ games: games.map(game => game.manifest), sources }))).catch(error => { console.error('Catalog unavailable:', error.message); response.writeHead(503).end(JSON.stringify({ error: 'Discover is temporarily unavailable. Please try again.' })); });
@@ -67,8 +77,11 @@ export function createPartyApp(options: PartyAppOptions) {
     const file = existsSync(candidate) && statSync(candidate).isFile() ? candidate : extname(pathname) ? null : resolve(root, 'index.html');
     if (!file || !existsSync(file)) { response.writeHead(404).end('Build the client first with npm run build.'); return; }
     void serveStaticFile(request, response, file, mime[extname(file)] ?? 'application/octet-stream').catch(() => { if (!response.headersSent) response.writeHead(500); response.end(); });
-  });
-  const party = createRoomHub(server, games, { saveRoot: options.saveRoot, roomOptions: options.qa ? { seed: () => 20260908 } : {} });
+  };
+  const server = createServer(handle), secureServer = options.tls ? createSecureServer(options.tls, handle) : null;
+  const party = createRoomHub(server, games, { saveRoot: options.saveRoot, roomOptions: { ...(options.qa ? { seed: () => 20260908 } : {}), ...(options.now ? { now: options.now } : {}) } });
   server.on('upgrade', (request, socket) => { if (!['/ws'].includes(request.url?.split('?')[0] ?? '')) socket.destroy(); });
-  return { server, party, games, async close() { await party.close(); await new Promise<void>(done => server.close(() => done())); } };
+  // One hub serves both listeners, so a headset on https and phones on http share a room.
+  secureServer?.on('upgrade', (request, socket, head) => { server.emit('upgrade', request, socket, head); });
+  return { server, secureServer, party, games, async close() { await party.close(); secureServer?.closeAllConnections(); await Promise.all([server, secureServer].map(item => item && new Promise<void>(done => item.close(() => done())))); } };
 }

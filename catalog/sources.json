@@ -298,6 +298,83 @@
           "searchTerms": ["cards", "trolley problem", "debate", "arguing", "teams", "judge", "jury", "dilemma", "writing", "big group"]
         },
         {
+          "id": "wall-gremlins",
+          "title": "Wall Gremlins",
+          "description": "XR prototype. One of you wears the glasses and hunts for the way out of a maze. Everyone else is a gremlin in the walls, dropping fake walls, slime and jump scares from their phones.",
+          "players": {
+            "min": 1,
+            "max": 9
+          },
+          "supportsSolo": false,
+          "requiresSharedDisplay": true,
+          "cooperative": false,
+          "controls": [
+            "Phone controllers"
+          ],
+          "launch": "room",
+          "creator": {
+            "name": "PartyPlay"
+          },
+          "detail": "A prototype for XR glasses. The wearer walks a compact maze in VR by looking at a glowing spot and pinching to hop there, finds the key and then the door with the matching shape. Up to eight people on phones are gremlins: they watch a live map and spend energy on fake walls, slime, scare boxes, decoy doors, twisting a block of walls and cutting the lights. The TV mirrors what the wearer sees and scores how hard they flinch. Everyone takes a turn in the glasses. No glasses? Any spare laptop or phone can stand in for them, and computer gremlins fill a small room. Jump scares can be switched off.",
+          "capabilities": [
+            "browser-play",
+            "shared-display",
+            "phone-controllers"
+          ],
+          "category": "Party",
+          "status": "in-progress",
+          "playTime": "1–3 min a turn",
+          "searchTerms": [
+            "xr",
+            "glasses",
+            "vr",
+            "ar",
+            "headset",
+            "maze",
+            "traps",
+            "jump scares",
+            "flinch",
+            "gremlins",
+            "prototype"
+          ]
+        },
+        {
+          "id": "thin-air",
+          "title": "Thin Air",
+          "description": "One of you wears the glasses and draws a secret word in mid-air. Everyone else races to guess it.",
+          "players": { "min": 1, "max": 9 },
+          "supportsSolo": false,
+          "requiresSharedDisplay": true,
+          "cooperative": false,
+          "controls": ["Phone controllers"],
+          "launch": "room",
+          "creator": { "name": "PartyPlay" },
+          "detail": "A prototype for XR glasses. The wearer picks one of three secret words and draws it in the air with a pinch: a glowing ribbon that hangs in their own room. The TV shows the drawing grow, from where the artist stands and from the side. Up to eight people type guesses on phones; faster is worth more, a near miss gets a quiet 'so close', and the artist scores for everyone who gets it. Everyone takes a turn with the glasses. No glasses? Any spare laptop or phone can stand in for them and draw with a mouse or a finger, and computer guessers fill a small room.",
+          "capabilities": ["browser-play", "shared-display", "phone-controllers"],
+          "category": "Party",
+          "status": "in-progress",
+          "playTime": "1 min a turn",
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "draw and guess", "air drawing", "guessing", "words", "prototype"]
+        },
+        {
+          "id": "teapot-tiptoe",
+          "title": "Teapot Tiptoe",
+          "description": "XR hide and seek. One player wears the glasses and hunts a dollhouse parlour; everyone else is a mouse on a phone, disguised as a teapot and tiptoeing for crumbs.",
+          "players": { "min": 1, "max": 9 },
+          "supportsSolo": false,
+          "requiresSharedDisplay": true,
+          "cooperative": false,
+          "controls": ["Phone controllers"],
+          "launch": "room",
+          "creator": { "name": "PartyPlay" },
+          "detail": "A prototype for XR glasses. The wearer puts a dollhouse parlour on the floor and hunts it by leaning, crouching and peering behind the furniture, while the TV mirrors what they see. Up to eight people on phones are mice: carry crumbs to a mouse hole, disguise as a teapot, a stack of books or a plant, and freeze when the seeker's gaze lands on you. Everyone takes a turn with the glasses. No glasses? Any spare laptop or phone can stand in for them, and computer mice fill an empty room.",
+          "capabilities": ["browser-play", "shared-display", "phone-controllers"],
+          "category": "Party",
+          "status": "in-progress",
+          "playTime": "1\u20132 min a turn",
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "hide and seek", "mice", "dollhouse", "prototype"]
+        },
+        {
           "id": "island-settlers",
           "title": "Island Settlers",
           "description": "Trade, build and sail a Catan-style island with private phone hands, plus Seafarers, Cities & Knights and more. Big rooms split into islands of four.",
@@ -526,6 +603,24 @@
             "phone-controllers",
             "shared-display"
           ]
+        },
+        {
+          "id": "duck-duck-splat",
+          "title": "Duck Duck Splat",
+          "description": "XR prototype. One of you wears the glasses and dodges for real; everyone else slings pies from their phone while the TV shows what the wearer sees.",
+          "players": { "min": 1, "max": 9 },
+          "supportsSolo": false,
+          "requiresSharedDisplay": true,
+          "cooperative": false,
+          "controls": ["Phone controllers"],
+          "launch": "room",
+          "creator": { "name": "PartyPlay" },
+          "detail": "A prototype for XR glasses. Everyone takes a one-minute turn in the glasses, standing on a ring and dodging with their real head while the others fling pies, tomatoes, rubber chickens and water balloons from phone slingshots. Swat with a hand, catch the golden doughnut, and try not to get splatted. The TV mirrors the wearer's view. One device is the glasses (any laptop or phone can stand in for them), one to eight people hold phones, and computer throwers fill in when the room is small.",
+          "capabilities": ["browser-play", "shared-display", "phone-controllers"],
+          "category": "Party",
+          "status": "in-progress",
+          "playTime": "1 min a turn",
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "pies", "dodge", "slingshot", "prototype"]
         }
       ]
     }

@@ -14,6 +14,11 @@ export const clients: Record<string, () => Promise<LoadedClient>> = {
   'kitchen-rush': () => import('../../../packages/games/kitchen-rush/src/client').then(module => module.client),
   'hijinks': () => import('../../../packages/games/hijinks/src/client').then(module => module.client),
   'trolley-court': () => import('../../../packages/games/trolley-court/src/client').then(module => module.client),
+  'wall-gremlins': () => import('../../../packages/games/wall-gremlins/src/client').then(module => module.client),
+  'teapot-tiptoe': () => import('../../../packages/games/teapot-tiptoe/src/client').then(module => module.client),
+  'duck-duck-splat': () => import('../../../packages/games/duck-duck-splat/src/client').then(module => module.client),
+  'thin-air': () => import('../../../packages/games/thin-air/src/client').then(module => module.client),
 };
 
 if (import.meta.env.VITE_PARTY_QA === '1') { clients['scene-lab'] = () => import('../../../packages/games/scene-lab/src/client').then(module => module.client); clients['crowd-lab'] = () => import('./crowd-lab').then(module => module.client); }
+if (import.meta.env.VITE_PARTY_QA === '1') clients['xr-lab'] = () => import('../../../packages/games/xr-lab/src/client').then(module => module.client);

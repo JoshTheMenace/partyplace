@@ -75,7 +75,8 @@ function App() {
     if (room?.gameId) { const loader = clients[room.gameId]; if (!loader) setLoadError('This game is unavailable in this browser build. Refresh the page.'); else loader().then(value => { if (!cancelled) setModule(value); }).catch(() => { if (!cancelled) setLoadError('Game files could not load. Check the connection and retry.'); }); }
     return () => { cancelled = true; music.stop(); };
   }, [room?.gameId, retryLoad]);
-  useEffect(() => { const neutral = () => { session.releaseInput(); queueMicrotask(session.releaseInput); }; window.addEventListener('blur', neutral); const hidden = () => { if (document.hidden) neutral(); }; document.addEventListener('visibilitychange', hidden); return () => { window.removeEventListener('blur', neutral); document.removeEventListener('visibilitychange', hidden); }; }, []);
+  // An immersive XR session can blur or hide its 2D page while the headset is in use: party-xr announces it and held input keeps flowing.
+  useEffect(() => { const neutral = () => { if (session.immersive) return; session.releaseInput(); queueMicrotask(session.releaseInput); }; window.addEventListener('blur', neutral); const hidden = () => { if (document.hidden) neutral(); }; document.addEventListener('visibilitychange', hidden); const immersive = (event: Event) => { session.immersive = (event as CustomEvent).detail?.active === true; }; window.addEventListener('party-immersive', immersive); return () => { window.removeEventListener('blur', neutral); document.removeEventListener('visibilitychange', hidden); window.removeEventListener('party-immersive', immersive); session.immersive = false; }; }, []);
   useEffect(() => {
     music.setMuted(muted);
     try { localStorage.setItem('party.sound.muted', String(muted)); } catch {}

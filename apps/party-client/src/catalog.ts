@@ -14,8 +14,12 @@ const details: Record<string, Pick<CatalogGame, 'category' | 'status' | 'playTim
   'sky-clash': { category: 'Party', status: 'in-progress', playTime: '5–8 min / match', searchTerms: ['fighting', 'platform fighter', 'brawl', 'sola', 'toll', 'kes', 'vesper', 'beacon rock', 'bellyard', 'cpu', 'combat', '3d'] },
   'hijinks': { category:'Party',status:'ready',playTime:'All night',searchTerms:['jokes','writing','drawing','trivia','bluffing','voting','minigames','party pack','trophies'] },
   'trolley-court': { category:'Party',status:'ready',playTime:'20–45 min',searchTerms:['cards','trolley problem','debate','arguing','teams','judge','jury','dilemma','writing','big group'] },
+  'wall-gremlins': { category: 'Party', status: 'in-progress', playTime: '1–3 min a turn', searchTerms: ['xr', 'glasses', 'vr', 'ar', 'headset', 'maze', 'traps', 'jump scares', 'flinch', 'gremlins', 'prototype'] },
+  'teapot-tiptoe': { category: 'Party', status: 'in-progress', playTime: '1–2 min a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'hide and seek', 'mice', 'dollhouse', 'prototype'] },
   'blockwild': { category:'Sandbox',status:'ready',playTime:'Open-ended',searchTerms:['building','crafting','exploration','creative','survival','3d','city','driving','open world'] },
   'kitchen-rush': { category:'Co-op',status:'ready',playTime:'3–5 min / level',searchTerms:['cooking','teamwork','campaign','3d','kitchens','big group'] },
+  'duck-duck-splat': { category:'Party',status:'in-progress',playTime:'1 min a turn',searchTerms:['xr','glasses','ar','vr','headset','pies','dodge','slingshot','prototype'] },
+  'thin-air': { category: 'Party', status: 'in-progress', playTime: '1 min a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'draw and guess', 'air drawing', 'guessing', 'words', 'prototype'] },
 };
 const descriptions: Record<string, string> = {
   'night-job': 'Three original 3D heists and eight specialists. One crew of up to four, or a whole room of rival crews racing for the fastest clean getaway.',
