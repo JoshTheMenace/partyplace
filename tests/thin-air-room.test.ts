@@ -122,7 +122,7 @@ test('Thin Air real room: glasses and three phones play a turn; the word stays i
     view = await step(); view = await step(); assert.equal(view.remainingMs, held);
     worn = true; view = await step(v => v.phase === 'live'); view = await step(v => v.phase === 'recap', 900);
     assert.equal(view.word, word); const index = (peer: Peer) => view.roster.findIndex(seat => seat.id === peer.playerId);
-    assert.equal(view.gains![index(guessers[1])], mine.points); assert.equal(view.gains![index(wearer)], view.got.length * 100); assert.deepEqual(view.wrong!.includes('a sleepy walrus'), true);
+    assert.equal(view.gains![index(guessers[1])], mine.points); assert.equal(view.gains![index(wearer)], view.got.length * 150); assert.deepEqual(view.wrong!.includes('a sleepy walrus'), true);
     // Next person: a new turn id, an empty sky, and the old turn's actions are refused.
     view = await step(v => v.phase === 'handoff' || v.phase === 'ready', 200); assert.equal(view.index, 1); assert.deepEqual(view.ink, []); assert.notEqual(view.wearer, wearer.playerId);
     assert.equal((await guessers[0].act(roundId, { kind: 'guess', turn: view.turn - 1, text: 'late' })).reason, 'That turn is over.');
