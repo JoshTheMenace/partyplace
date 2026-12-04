@@ -357,6 +357,24 @@
           "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "draw and guess", "air drawing", "guessing", "words", "prototype"]
         },
         {
+          "id": "tiny-town-tantrum",
+          "title": "Tiny Town Tantrum",
+          "description": "One of you wears the glasses and is a giant having a tantrum over a toy town. Everyone else drives for their lives and charges the Tickle Ray to fight back.",
+          "players": { "min": 1, "max": 9 },
+          "supportsSolo": false,
+          "requiresSharedDisplay": true,
+          "cooperative": false,
+          "controls": ["Phone controllers"],
+          "launch": "room",
+          "creator": { "name": "PartyPlay" },
+          "detail": "A prototype for XR glasses. A toy town floats at table height in front of the wearer, and their own hands are the weapons: slam a flat hand to squash a car or flatten a building, swat sideways to send traffic flying, pinch a car to pick it up and toss it, and lean in to stare down a street. Up to eight people on phones drive the townsfolk's little cars, each seen in 3D from above and behind: grab batteries from the shops, run them to the Tickle Ray in the middle of town, and zap the giant three times before the 90 seconds run out. Everything squashed pops back. The TV shows the giant looming over the town like a news helicopter would, with the giant's own view in the corner. Everyone takes a turn with the glasses. No glasses? Any spare laptop can stand in for them with a mouse, and computer drivers fill a small room.",
+          "capabilities": ["browser-play", "shared-display", "phone-controllers"],
+          "category": "Party",
+          "status": "in-progress",
+          "playTime": "90 sec a turn",
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "giant", "toy town", "driving", "smash", "hands", "prototype"]
+        },
+        {
           "id": "teapot-tiptoe",
           "title": "Teapot Tiptoe",
           "description": "XR hide and seek. One player wears the glasses and hunts a dollhouse parlour; everyone else is a mouse on a phone, disguised as a teapot and tiptoeing for crumbs.",
