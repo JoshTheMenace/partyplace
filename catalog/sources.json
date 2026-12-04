@@ -607,7 +607,7 @@
         {
           "id": "duck-duck-splat",
           "title": "Duck Duck Splat",
-          "description": "XR prototype. One of you wears the glasses and dodges for real; everyone else slings pies from their phone while the TV shows what the wearer sees.",
+          "description": "XR prototype. One of you wears the glasses and dodges for real; everyone else is a chef throwing food from their phone. Swat it back, wipe the cream off, punch the big cake away.",
           "players": { "min": 1, "max": 9 },
           "supportsSolo": false,
           "requiresSharedDisplay": true,
@@ -615,12 +615,12 @@
           "controls": ["Phone controllers"],
           "launch": "room",
           "creator": { "name": "PartyPlay" },
-          "detail": "A prototype for XR glasses. Everyone takes a one-minute turn in the glasses, standing on a ring and dodging with their real head while the others fling pies, tomatoes, rubber chickens and water balloons from phone slingshots. Swat with a hand, catch the golden doughnut, and try not to get splatted. The TV mirrors the wearer's view. One device is the glasses (any laptop or phone can stand in for them), one to eight people hold phones, and computer throwers fill in when the room is small.",
+          "detail": "A prototype for XR glasses. Everyone takes a one-minute turn in the glasses, standing on a spot in a midnight bakery while the others play chefs behind the counter, each looking out from their own chef and dragging on the phone to aim. Pies first, then a frenzy where every food asks a different move: duck under a pizza, lean round a baguette, swat a water balloon. Swat something back and that chef's phone is creamed until they rub it clean; cream on the wearer's view comes off with a real hand. The turn ends with one cake the whole room charges and the wearer punches away with both hands. The TV shows the wearer as an avatar getting messier, with their own view in a corner. One device is the glasses (any laptop can stand in for them), one to eight people hold phones, and computer chefs fill in when the room is small.",
           "capabilities": ["browser-play", "shared-display", "phone-controllers"],
           "category": "Party",
           "status": "in-progress",
           "playTime": "1 min a turn",
-          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "pies", "dodge", "slingshot", "prototype"]
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "pies", "dodge", "chefs", "bakery", "cake", "prototype"]
         }
       ]
     }
