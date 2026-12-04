@@ -2,7 +2,7 @@
 
 Added 2026-12. A new kind of game for the collection: one person wears XR glasses, everyone else plays on a phone, and the TV mirrors what the wearer sees. This page is the walkthrough for trying one and the map of what was added to the platform. Building one is covered by [the party-xr README](../../packages/party-xr/README.md).
 
-The first prototype is **Wall Gremlins** (`packages/games/wall-gremlins`): the wearer hunts for the way out of a maze in VR while the room drops traps and jump scares from phones.
+The first prototype is **Wall Gremlins** (`packages/games/wall-gremlins`): the wearer explores a crooked old house in VR, hunting three cogs to open its Great Door, while the room plays gremlins in its walls: setting traps and jump scares and moving the house about from phones.
 
 ## What you need to know first
 
@@ -86,14 +86,14 @@ None of this changes an existing game: `sceneSeat` and `immersive` do nothing un
 node --import tsx --test packages/party-xr/tests/*.test.ts tests/xr-platform.test.ts tests/xr-room.test.ts
 ```
 
-In a browser, against a running isolated build (see the party-xr README for the flags that make software rendering usable):
+In a browser (see the party-xr README for the flags that make software rendering usable). The first runs against an isolated build you are serving; the second starts the `wall-gremlins` isolated build itself, so build it first and do not serve it at the same time:
 
 ```sh
 PLAYWRIGHT_CORE=~/.local/opt/pw/node_modules node packages/party-xr/tools/emulated-xr.mjs --port 4410 --https-port 4411 --game wall-gremlins
-PLAYWRIGHT_CORE=~/.local/opt/pw/node_modules node packages/games/wall-gremlins/tools/qa-flow.mjs --port 4410 --phones 2
+PLAYWRIGHT_CORE=~/.local/opt/pw/node_modules node --import tsx packages/games/wall-gremlins/tools/qa-flow.mjs --phones 2 --port 4413
 ```
 
-The first gives the headset page an emulated XR device and walks the real WebXR path: session start, stereo frames, head pose, hand pinch, glasses off and on, leaving and re-entering. The second plays a whole evening through the real pages with a stand-in headset.
+The first gives the headset page an emulated XR device and walks the real WebXR path: session start, stereo frames, head pose, hand pinch, glasses off and on, leaving and re-entering. The second plays a whole evening through the real pages with a stand-in headset, on a stepped clock; the game's README lists its other runs (alone, gentle rules, eight phones, phone layouts).
 
 ## What only real glasses can tell us
 

@@ -300,7 +300,7 @@
         {
           "id": "wall-gremlins",
           "title": "Wall Gremlins",
-          "description": "XR prototype. One of you wears the glasses and hunts for the way out of a maze. Everyone else is a gremlin in the walls, dropping fake walls, slime and jump scares from their phones.",
+          "description": "XR prototype. One of you wears the glasses and explores a crooked old house, hunting three cogs to open its Great Door. Everyone else is a gremlin in its walls: watching through the vents, setting traps and jump scares, and moving the house about from their phones.",
           "players": {
             "min": 1,
             "max": 9
@@ -315,7 +315,7 @@
           "creator": {
             "name": "PartyPlay"
           },
-          "detail": "A prototype for XR glasses. The wearer walks a compact maze in VR by looking at a glowing spot and pinching to hop there, finds the key and then the door with the matching shape. Up to eight people on phones are gremlins: they watch a live map and spend energy on fake walls, slime, scare boxes, decoy doors, twisting a block of walls and cutting the lights. The TV mirrors what the wearer sees and scores how hard they flinch. Everyone takes a turn in the glasses. No glasses? Any spare laptop or phone can stand in for them, and computer gremlins fill a small room. Jump scares can be switched off.",
+          "detail": "A prototype for XR glasses. The wearer explores Crookback House, eight crooked rooms on three levels, by looking at a glowing wisp and pinching to blink there: find three cogs, wake the Great Door and get out before the clock runs down. Up to eight people on phones are gremlins in the walls. Each looks into a room through a vent in live 3D, runs the ducts on a plan of the house, and spends energy on boo traps, goo, fake cogs, the room's lever (a bookcase, a drawbridge, a shutter, a trapdoor), a pounce, the lights, or a clockwork bug they steer by thumb. The house never seals the wearer in. The wearer has a lantern that shows up fakes and a boxing glove for any gremlin caught leaning out. The TV shows the wearer's view and the house with its lid off, and scores how hard they flinch. Everyone takes a turn in the glasses. No glasses? Any spare laptop or phone can stand in for them, and computer gremlins fill a small room. Jump scares can be switched off.",
           "capabilities": [
             "browser-play",
             "shared-display",
@@ -330,7 +330,7 @@
             "vr",
             "ar",
             "headset",
-            "maze",
+            "haunted house",
             "traps",
             "jump scares",
             "flinch",

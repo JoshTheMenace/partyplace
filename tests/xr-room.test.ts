@@ -4,7 +4,7 @@ import test from 'node:test';
 import { WebSocket } from 'ws';
 import { games } from '../apps/party-server/src/registry';
 import { createRoomServer } from '../apps/party-server/src/room-server';
-import { route, type Cell } from '../packages/games/wall-gremlins/src/maze';
+import { EXIT, NODES, VENTS, hops, route } from '../packages/games/wall-gremlins/src/house';
 import type { View } from '../packages/games/wall-gremlins/src/model';
 import { packPose, restPose, unpackPose } from '../packages/party-xr/src/index';
 
@@ -59,38 +59,39 @@ test('XR room: a headset seat and phones play turns through the real room server
     const nextAction = new Map<Peer, number>();
 
     // The turn waits for the glasses, then for the wearer's pinch.
-    assert.equal((await act(glasses, { k: 'hop', turn, cx: 0, cy: 0 })).accepted, false);
+    assert.equal((await act(glasses, { k: 'hop', turn, node: 1 })).accepted, false);
     let view = await reach('ready', value => value.turn.phase === 'ready', 5000);
     assert.deepEqual(unpackPose(view.pose!).head.p, [.1, 1.62, -.05], 'the TV receives the mirrored head pose in the public view'); assert.equal(unpackPose(view.pose!).worn, true);
     selects++; view = await reach('live', value => value.turn.phase === 'live', 3000);
-    // The wearer hops along a legal route; a phone drops slime ahead; the wearer's own phone may not.
-    const path = route(view.maze, [view.wearer.cx, view.wearer.cy], view.key as Cell)!, hop = path[1];
-    assert((await act(glasses, { k: 'hop', turn, cx: hop[0], cy: hop[1] })).accepted); view = await tv.until('hopped', value => value.wearer.cx === hop[0] && value.wearer.cy === hop[1]);
-    assert.equal((await act(sam.id === gremlin.id ? bo : sam, { k: 'play', turn, kind: 'slime', cx: 3, cy: 3 })).accepted, false, 'the wearer does not play gremlin');
-    const far = Array.from({ length: 49 }, (_, i): Cell => [i % 7, Math.floor(i / 7)]).find(cell => Math.max(Math.abs(cell[0] - view.wearer.cx), Math.abs(cell[1] - view.wearer.cy)) >= 2 && !(cell[0] === view.exit[0] && cell[1] === view.exit[1]) && !(view.key && cell[0] === view.key[0] && cell[1] === view.key[1]) && !(cell[0] === view.start[0] && cell[1] === view.start[1]))!;
-    const dropped = await act(gremlin, { k: 'play', turn, kind: 'slime', cx: far[0], cy: far[1] }); assert.equal(dropped.accepted, true, dropped.reason);
-    view = await tv.until('slime on the map', value => value.traps.some(trap => trap.kind === 'slime' && trap.by === gremlin.id)); assert.equal(sam.peer.view!.traps.length, view.traps.length, 'phones see the same public view');
-    assert.equal((await act(gremlin, { k: 'hop', turn, cx: hop[0], cy: hop[1] })).accepted, false, 'phones do not move the wearer');
-    assert.equal((await act(glasses, { k: 'hop', turn: turn + 5, cx: path[0][0], cy: path[0][1] })).reason, 'That turn is over.');
+    // The wearer blinks to a wisp; a phone drops goo from its vent; the wearer's own phone may not.
+    const hop = hops(view.wearer.node, view.machines)[0];
+    assert((await act(glasses, { k: 'hop', turn, node: hop })).accepted); view = await tv.until('hopped', value => value.wearer.node === hop);
+    assert.equal((await act(sam.id === gremlin.id ? bo : sam, { k: 'play', turn, kind: 'goo', node: 5 })).accepted, false, 'the wearer does not play gremlin');
+    const lurking = view.gremlins.find(item => item.id === gremlin.id)!, spot = NODES.findIndex((node, index) => node.room === VENTS[lurking.vent].room && index !== view.wearer.node && index !== EXIT && !view.traps.some(trap => trap.node === index));
+    const dropped = await act(gremlin, { k: 'play', turn, kind: 'goo', node: spot }); assert.equal(dropped.accepted, true, dropped.reason);
+    view = await tv.until('goo in the house', value => value.traps.some(trap => trap.kind === 'goo' && trap.by === gremlin.id)); assert.equal(sam.peer.view!.traps.length, view.traps.length, 'phones see the same public view');
+    assert.equal((await act(gremlin, { k: 'hop', turn, node: hop })).accepted, false, 'phones do not move the wearer');
+    assert.equal((await act(glasses, { k: 'hop', turn: turn + 5, node: hop })).reason, 'That turn is over.');
     // The headset goes silent: the platform neutralises its held input and the turn pauses with the clock frozen.
     const before = view.turn.remainingMs; view = await reach('paused', value => value.turn.phase === 'paused', 9000, false); assert.equal(view.pose, null);
     const frozen = view.turn.remainingMs; assert(frozen <= before && frozen > before - 3000, `${before} → ${frozen}`); await advance(4000, false); assert.equal(tv.view!.turn.remainingMs, frozen);
     view = await reach('resumed', value => value.turn.phase === 'live', 5000);
-    // Time runs out; the recap names the wearer; then the other person is up with a new maze.
-    const firstMaze = JSON.stringify(view.maze); view = await reach('recap', value => value.turn.phase === 'recap', 70000); assert.equal(view.recap!.wearerName, names[wearer]); assert.equal(view.recap!.escaped, false);
+    // Time runs out; the recap names the wearer; then the other person is up in a rearranged house.
+    view = await reach('recap', value => value.turn.phase === 'recap', 70000); const firstHouse = JSON.stringify([view.cogs, view.machines]); assert.equal(view.recap!.wearerName, names[wearer]); assert.equal(view.recap!.escaped, false);
     view = await reach('second turn', value => value.turn.id === turn + 1, 12000);
-    assert.notEqual(view.turn.wearer, wearer); assert.equal(view.turn.id, turn + 1); assert.notEqual(JSON.stringify(view.maze), firstMaze);
+    assert.notEqual(view.turn.wearer, wearer); assert.equal(view.turn.id, turn + 1); assert.notEqual(JSON.stringify([view.cogs, view.machines]), firstHouse);
     turn = view.turn.id; wearer = view.turn.wearer!; [wearing, gremlin] = [gremlin, wearing];
-    // The second wearer's phone starts the turn instead of a pinch, and they walk to the key and out.
+    // The second wearer's phone starts the turn instead of a pinch, and they collect the three cogs and leave by the Great Door.
     await reach('ready again', value => value.turn.phase === 'ready', 5000);
     assert.equal((await act(gremlin, { k: 'start', turn })).accepted, false); assert.equal((await act(wearing, { k: 'start', turn })).accepted, true); view = await reach('live again', value => value.turn.phase === 'live', 2000);
-    for (const goal of ['key', 'exit'] as const) for (;;) {
-      view = tv.view!; if (view.turn.phase !== 'live') break; const at: Cell = [view.wearer.cx, view.wearer.cy], target = (goal === 'key' ? view.key : view.exit) as Cell | null; if (!target || at[0] === target[0] && at[1] === target[1]) break;
-      const blocked = (cell: Cell) => view.traps.some(trap => trap.kind === 'wall' && trap.cx === cell[0] && trap.cy === cell[1]), next = route(view.maze, at, target)![1];
-      await advance(1250); const ack = await act(glasses, { k: blocked(next) ? 'poke' : 'hop', turn, cx: next[0], cy: next[1] }); if (!ack.accepted) assert.match(ack.reason, /Still landing|cannot hop/);
+    for (;;) {
+      view = tv.view!; if (view.turn.phase !== 'live' || view.openAt) break;
+      const here = view.wearer.node, goal = view.cogs.length ? [...view.cogs].sort((a, b) => route(here, a, view.machines)!.length - route(here, b, view.machines)!.length)[0] : EXIT, path = route(here, goal, view.machines)!;
+      const next = path[2] !== undefined && hops(here, view.machines).includes(path[2]) ? path[2] : path[1];
+      await advance(500); const ack = await act(glasses, { k: 'hop', turn, node: next }); if (!ack.accepted) assert.match(ack.reason, /Still landing|cannot hop|laces/);
       await advance(250);
     }
-    view = await reach('escaped', value => value.turn.phase === 'recap', 1000); assert.equal(view.recap!.escaped, true, 'the second wearer got out'); assert.equal(view.recap!.wearerName, names[wearer]);
+    view = await reach('escaped', value => value.turn.phase === 'recap', 6000); assert.equal(view.recap!.escaped, true, 'the second wearer got out'); assert.equal(view.recap!.wearerName, names[wearer]);
     // Finale, then the platform's results: two people, no device seat.
     view = await reach('finale', value => value.turn.phase === 'finale', 12000); assert.deepEqual(view.standings.map(row => row.name).sort(), ['Bo', 'Sam']); assert.equal(view.standings[0].id, wearer);
     await reach('results', () => !!tv.results, 65000); const results = await tv.take('round.results'); assert.equal(results.outcome.complete, true);
