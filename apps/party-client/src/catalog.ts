@@ -21,6 +21,7 @@ const details: Record<string, Pick<CatalogGame, 'category' | 'status' | 'playTim
   'duck-duck-splat': { category:'Party',status:'in-progress',playTime:'1 min a turn',searchTerms:['xr','glasses','ar','vr','headset','pies','dodge','chefs','bakery','cake','prototype'] },
   'thin-air': { category: 'Party', status: 'in-progress', playTime: '1 min a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'draw and guess', 'air drawing', 'guessing', 'words', 'prototype'] },
   'tiny-town-tantrum': { category: 'Party', status: 'in-progress', playTime: '90 sec a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'giant', 'toy town', 'driving', 'smash', 'hands', 'prototype'] },
+  'somethings-off': { category: 'Party', status: 'in-progress', playTime: '90 sec a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'memory', 'spot the difference', 'sabotage', 'hidden changes', 'prototype'] },
 };
 const descriptions: Record<string, string> = {
   'night-job': 'Three original 3D heists and eight specialists. One crew of up to four, or a whole room of rival crews racing for the fastest clean getaway.',

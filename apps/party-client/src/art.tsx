@@ -14,6 +14,7 @@ export const gameLooks: Record<string, { tone: 'sun' | 'coral' | 'sky' | 'lime' 
   'wall-gremlins': { tone: 'grape', verb: 'One in the glasses. The rest in the walls.' },
   'duck-duck-splat': { tone: 'coral', verb: 'Duck. Swat. Wear the cake.' },
   'tiny-town-tantrum': { tone: 'sky', verb: 'One giant. One toy town. Floor it.' },
+  'somethings-off': { tone: 'grape', verb: 'Memorise it. Lights out. What changed?' },
 };
 export function GameArt({ id, className = '' }: { id: string; className?: string }) {
   if (id === 'inkwave') return <img src="/games/inkwave/assets/stages/tidewater-day.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
@@ -46,6 +47,9 @@ export function GameArt({ id, className = '' }: { id: string; className?: string
       {id === 'tiny-town-tantrum' && <><path d="M40 112h220" fill="none" strokeWidth="7"/><path d="M58 112V84h30v28Zm38 0V70l16-12 16 12v42Z" fill="var(--kp-sky)"/><path d="M196 112V78h26v34Z" fill="var(--kp-lime)"/><path d="M226 112V92h22v20Z" fill="var(--kp-coral)"/>
         <path d="M134 98h36a6 6 0 0 1 6 6v6h-48v-6a6 6 0 0 1 6-6Z" fill="var(--kp-coral)"/><circle cx="140" cy="111" r="5" fill="var(--kp-ink)"/><circle cx="164" cy="111" r="5" fill="var(--kp-ink)"/>
         <path d="M112 8h76l4 30q14-12 22-4t-12 30q-10 12-28 12h-40q-22 0-26-22Z" fill="var(--kp-cream)"/><path d="M132 10v24m18-24v26m18-26v24" fill="none"/><path d="m92 88-12-8m128 6 12-8M150 90V82" fill="none" stroke="var(--kp-sun)"/></>}
+      {id === 'somethings-off' && <><path d="M40 16h220v100H40ZM40 66h220" fill="none" strokeWidth="7"/>
+        <path d="M66 36h28l-4 26H70Zm140 0h28l-4 26h-20Z" fill="var(--kp-cream)"/><path d="M136 62h28l-4-26h-20Z" fill="var(--kp-coral)"/><path d="M150 28v-8m-18 12-6-6m42 6 6-6" fill="none" stroke="var(--kp-sun)"/>
+        <circle cx="80" cy="98" r="14" fill="var(--kp-sky)"/><path d="m150 82 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="var(--kp-sun)"/><circle cx="220" cy="98" r="14" fill="var(--kp-lime)"/><circle cx="214" cy="95" r="5" fill="var(--kp-cream)"/><circle cx="226" cy="95" r="5" fill="var(--kp-cream)"/></>}
       {id === 'duck-duck-splat' && <><rect x="62" y="52" width="38" height="26" rx="10" fill="var(--kp-sky)"/><rect x="110" y="52" width="38" height="26" rx="10" fill="var(--kp-sky)"/><path d="M100 62h10M62 62 48 54" fill="none"/>
         <path d="M131 36q9 10 21 3-1 13 12 15-10 8-3 19-13-1-15 12-8-10-19-3 1-13-12-15 10-8 3-19 13 1 13-12Z" fill="var(--kp-cream)"/><path d="M127 86v12m12-10v6" fill="none" stroke="var(--kp-cream)"/>
         <path d="M186 84q2-34 34-34t34 34Z" fill="var(--kp-cream)"/><path d="M178 84h84l-8 14h-68Z" fill="var(--kp-sun)"/><circle cx="220" cy="46" r="8" fill="var(--kp-coral)"/><path d="M270 52h18m-14 16h20m-24 16h16" fill="none" stroke="var(--kp-sun)"/></>}

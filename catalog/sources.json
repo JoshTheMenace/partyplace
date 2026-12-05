@@ -375,6 +375,24 @@
           "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "giant", "toy town", "driving", "smash", "hands", "prototype"]
         },
         {
+          "id": "somethings-off",
+          "title": "Something\u2019s Off",
+          "description": "One of you wears the glasses and memorises a cabinet of curiosities. The lights go out, everyone else secretly changes one thing each, and the hunt is on.",
+          "players": { "min": 1, "max": 9 },
+          "supportsSolo": false,
+          "requiresSharedDisplay": true,
+          "cooperative": false,
+          "controls": ["Phone controllers"],
+          "launch": "room",
+          "creator": { "name": "PartyPlay" },
+          "detail": "A prototype for XR glasses. The wearer stands inside three display cases of 27 curiosities and gets 20 seconds to memorise them. Then the lights go out and each of up to eight people on phones secretly changes one thing: swap it for something silly, flip it, grow or shrink it, give it googly eyes, repaint it, or make two things trade places. Bold changes are a safe laugh; subtle ones score more if they survive. When the lights come back the wearer points and pinches to accuse; a wrong guess costs time and pays the room. Phones follow the hunt in 3D from above and behind the wearer and can rattle an innocent thing as bait. Every turn ends with a reveal of each change, who made it and what was missed. Everyone takes a turn with the glasses. No glasses? Any spare laptop can stand in for them with a mouse, and computer meddlers fill a small room.",
+          "capabilities": ["browser-play", "shared-display", "phone-controllers"],
+          "category": "Party",
+          "status": "in-progress",
+          "playTime": "90 sec a turn",
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "memory", "spot the difference", "sabotage", "hidden changes", "prototype"]
+        },
+        {
           "id": "teapot-tiptoe",
           "title": "Teapot Tiptoe",
           "description": "XR hide and seek. One player wears the glasses and searches a whole dollhouse on the floor; everyone else is a mouse on a phone, seen from over its shoulder, disguised as a teapot and tiptoeing for crumbs under a giant.",

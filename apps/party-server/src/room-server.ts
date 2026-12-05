@@ -87,7 +87,7 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
     // A cache policy yields at most three public bodies per frame: unchanged, a delta, or the full baseline.
     const cache = encoded.publicCache, variant = !cache ? '' : cache.reused ? 'reused' : cache.patches ? 'delta' : 'full';
     let body = frame.bodies.get(variant); if (body === undefined) frame.bodies.set(variant, body = checked(encoded).slice(1, -1));
-    identity.socket.send(`${frame.head},${body},"privateView":${checked(identity.playerId && round.players.includes(identity.playerId) ? round.game.rules.playerView(round.state, identity.playerId, { ...ctx, nowMs: frame.time }) : null)}${frame.tail}`);
+    identity.socket.send(`${frame.head},${body},"privateView":${checked(identity.playerId && round.players.includes(identity.playerId) ? round.game.rules.playerView(round.state, identity.playerId, { ...ctx, nowMs: frame.time }) : !identity.playerId && round.game.rules.displayView ? round.game.rules.displayView(round.state, { ...ctx, nowMs: frame.time }) : null)}${frame.tail}`);
     if (cache) snapshotCursors.set(identity.socket, { roundId: round.id, revision: cache.revision });
   }
 
@@ -149,6 +149,7 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
     const ctx = { nowMs: now(), phase: viewPhase }, projection = game.rules.publicView(state, ctx); assertSerializable(projection);
     new SnapshotEncoder().encode(id, projection, game.manifest.snapshotCache);
     for (const player of roster) assertSerializable(game.rules.playerView(state, player, ctx));
+    if (game.rules.displayView) assertSerializable(game.rules.displayView(state, ctx));
     assertSerializable(game.rules.outcome(state));
   }
   function loadSave(token: string, roundId: string, raw: unknown) {
