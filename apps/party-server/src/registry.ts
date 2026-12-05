@@ -30,6 +30,8 @@ import { manifest as tantrumManifest } from '../../../packages/games/tiny-town-t
 import { rules as tantrumRules } from '../../../packages/games/tiny-town-tantrum/src/server';
 import { manifest as somethingsOffManifest } from '../../../packages/games/somethings-off/src/manifest';
 import { rules as somethingsOffRules } from '../../../packages/games/somethings-off/src/server';
+import { manifest as badAdviceManifest } from '../../../packages/games/bad-advice/src/manifest';
+import { rules as badAdviceRules } from '../../../packages/games/bad-advice/src/server';
 import { manifest as gremlinsManifest } from '../../../packages/games/wall-gremlins/src/manifest';
 import { rules as gremlinsRules } from '../../../packages/games/wall-gremlins/src/server';
 import type { RegisteredGame } from './room-server';
@@ -56,6 +58,7 @@ export const games: RegisteredGame[] = [
   { manifest: thinAirManifest, rules: thinAirRules, actionLimits: { perPlayer: 256, maxBytes: 512, history: 'window' } },
   { manifest: tantrumManifest, rules: tantrumRules, actionLimits: { perPlayer: 256, maxBytes: 256, history: 'window' } },
   { manifest: somethingsOffManifest, rules: somethingsOffRules, actionLimits: { perPlayer: 256, maxBytes: 256, history: 'window' } },
+  { manifest: badAdviceManifest, rules: badAdviceRules, actionLimits: { perPlayer: 256, maxBytes: 256, history: 'window' } },
 ];
 /** Installed games by id with their manifest roster, for catalog validation. Read after the QA fixture below registers. */
 export const rosters = () => new Map(games.map(game => [game.manifest.id, game.manifest.players]));

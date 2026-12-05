@@ -15,6 +15,7 @@ export const gameLooks: Record<string, { tone: 'sun' | 'coral' | 'sky' | 'lime' 
   'duck-duck-splat': { tone: 'coral', verb: 'Duck. Swat. Wear the cake.' },
   'tiny-town-tantrum': { tone: 'sky', verb: 'One giant. One toy town. Floor it.' },
   'somethings-off': { tone: 'grape', verb: 'Memorise it. Lights out. What changed?' },
+  'bad-advice': { tone: 'sun', verb: 'Everyone shouts. Somebody is lying.' },
 };
 export function GameArt({ id, className = '' }: { id: string; className?: string }) {
   if (id === 'inkwave') return <img src="/games/inkwave/assets/stages/tidewater-day.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
@@ -50,6 +51,10 @@ export function GameArt({ id, className = '' }: { id: string; className?: string
       {id === 'somethings-off' && <><path d="M40 16h220v100H40ZM40 66h220" fill="none" strokeWidth="7"/>
         <path d="M66 36h28l-4 26H70Zm140 0h28l-4 26h-20Z" fill="var(--kp-cream)"/><path d="M136 62h28l-4-26h-20Z" fill="var(--kp-coral)"/><path d="M150 28v-8m-18 12-6-6m42 6 6-6" fill="none" stroke="var(--kp-sun)"/>
         <circle cx="80" cy="98" r="14" fill="var(--kp-sky)"/><path d="m150 82 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="var(--kp-sun)"/><circle cx="220" cy="98" r="14" fill="var(--kp-lime)"/><circle cx="214" cy="95" r="5" fill="var(--kp-cream)"/><circle cx="226" cy="95" r="5" fill="var(--kp-cream)"/></>}
+      {id === 'bad-advice' && <><path d="M52 112h196v-14H52Z" fill="var(--kp-cream)"/><path d="M96 98 84 50m66 48V44m54 54 22-42" fill="none" strokeWidth="7"/>
+        <circle cx="83" cy="44" r="13" fill="var(--kp-sky)"/><circle cx="150" cy="36" r="13" fill="var(--kp-sun)"/><circle cx="229" cy="50" r="13" fill="var(--kp-coral)"/>
+        <path d="M172 6h62a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8h-26l-12 10 2-10h-26a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8Z" fill="var(--kp-cream)"/><path d="M182 20h14m10 0h22" fill="none"/>
+        <path d="m36 30 12 6m-14 12 14-2M270 84l-12 4m14 10-14-2" fill="none" stroke="var(--kp-sun)"/></>}
       {id === 'duck-duck-splat' && <><rect x="62" y="52" width="38" height="26" rx="10" fill="var(--kp-sky)"/><rect x="110" y="52" width="38" height="26" rx="10" fill="var(--kp-sky)"/><path d="M100 62h10M62 62 48 54" fill="none"/>
         <path d="M131 36q9 10 21 3-1 13 12 15-10 8-3 19-13-1-15 12-8-10-19-3 1-13-12-15 10-8 3-19 13 1 13-12Z" fill="var(--kp-cream)"/><path d="M127 86v12m12-10v6" fill="none" stroke="var(--kp-cream)"/>
         <path d="M186 84q2-34 34-34t34 34Z" fill="var(--kp-cream)"/><path d="M178 84h84l-8 14h-68Z" fill="var(--kp-sun)"/><circle cx="220" cy="46" r="8" fill="var(--kp-coral)"/><path d="M270 52h18m-14 16h20m-24 16h16" fill="none" stroke="var(--kp-sun)"/></>}

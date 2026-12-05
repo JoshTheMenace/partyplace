@@ -20,6 +20,7 @@ export const clients: Record<string, () => Promise<LoadedClient>> = {
   'thin-air': () => import('../../../packages/games/thin-air/src/client').then(module => module.client),
   'tiny-town-tantrum': () => import('../../../packages/games/tiny-town-tantrum/src/client').then(module => module.client),
   'somethings-off': () => import('../../../packages/games/somethings-off/src/client').then(module => module.client),
+  'bad-advice': () => import('../../../packages/games/bad-advice/src/client').then(module => module.client),
 };
 
 if (import.meta.env.VITE_PARTY_QA === '1') { clients['scene-lab'] = () => import('../../../packages/games/scene-lab/src/client').then(module => module.client); clients['crowd-lab'] = () => import('./crowd-lab').then(module => module.client); }

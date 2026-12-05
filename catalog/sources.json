@@ -393,6 +393,24 @@
           "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "memory", "spot the difference", "sabotage", "hidden changes", "prototype"]
         },
         {
+          "id": "bad-advice",
+          "title": "Bad Advice",
+          "description": "One of you wears the glasses at a mad inventor\u2019s contraption. Everyone else knows which lever to pull and shouts it. One of them is lying.",
+          "players": { "min": 1, "max": 9 },
+          "supportsSolo": false,
+          "requiresSharedDisplay": true,
+          "cooperative": false,
+          "controls": ["Phone controllers"],
+          "launch": "room",
+          "creator": { "name": "PartyPlay" },
+          "detail": "A prototype for XR glasses. The wearer stands at the bench of a grumpy copper machine that wants one thing done: one lever pulled, one rope cut, one bottle poured, one plant fed. Up to eight people on phones each get a secret: a clue that is true but never enough (\u201cIt\u2019s red\u201d, \u201cNot a star\u201d), or the news that they are the liar, with the right answer and what the others were told. Everybody shouts, and each adviser can plant one flag on the bench. The wearer points, pinches and holds to do the deed with their own hand, and a wrong one gets a custard cannon, a trapdoor, a bang or a very offended plant. After three contraptions, the last with two steps, name cards float up and the wearer points at whoever they think lied; the cards turn over one by one. Phones watch the wearer in 3D from over their shoulder. Everyone takes a turn with the glasses. No glasses? Any spare laptop can stand in for them with a mouse, and computer advisers with speech bubbles fill a small room.",
+          "capabilities": ["browser-play", "shared-display", "phone-controllers"],
+          "category": "Party",
+          "status": "in-progress",
+          "playTime": "2 min a turn",
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "liar", "bluffing", "trust", "shouting", "social deduction", "levers", "prototype"]
+        },
+        {
           "id": "teapot-tiptoe",
           "title": "Teapot Tiptoe",
           "description": "XR hide and seek. One player wears the glasses and searches a whole dollhouse on the floor; everyone else is a mouse on a phone, seen from over its shoulder, disguised as a teapot and tiptoeing for crumbs under a giant.",
