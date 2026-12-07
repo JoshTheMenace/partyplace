@@ -413,20 +413,20 @@
         {
           "id": "teapot-tiptoe",
           "title": "Teapot Tiptoe",
-          "description": "XR hide and seek. One player wears the glasses and searches a whole dollhouse on the floor; everyone else is a mouse on a phone, seen from over its shoulder, disguised as a teapot and tiptoeing for crumbs under a giant.",
-          "players": { "min": 1, "max": 11 },
+          "description": "Hide and seek for XR glasses. One giant in the glasses hunts through a toy house on the floor; everyone else is a mouse on a phone, disguised as a teapot and tiptoeing for crumbs. Three houses, ghosts for the caught, and room for 32 mice.",
+          "players": { "min": 1, "max": 33 },
           "supportsSolo": false,
           "requiresSharedDisplay": true,
           "cooperative": false,
           "controls": ["Phone controllers"],
           "launch": "room",
           "creator": { "name": "PartyPlay" },
-          "detail": "A prototype for XR glasses. The wearer sits down, puts a seven-room dollhouse on the floor and searches it with bare hands: pinch the floor to slide the house past like a map, turn it, resize it, poke a suspect, rattle a table. The TV mirrors what they see. Up to ten people on phones are mice, each following its own mouse in 3D from above and behind with the seeker looming over the house as a giant: carry crumbs to a mouse hole, set off the kettle and the gramophone, disguise as a teapot or a rubber duck, tiptoe so you leave no dust, and freeze when the gaze lands on you. Everyone takes a turn with the glasses. No glasses? Any spare laptop or phone can stand in for them, and computer mice fill an empty house.",
+          "detail": "The wearer sits down, puts a toy house on the floor and hunts through it with bare hands: pinch the floor to slide the house past like a map, turn it, stretch it, poke anything that looks wrong, rattle a table, shake the whole house. The TV mirrors what they see. Up to 32 people on phones are mice, each following its own mouse in 3D from above and behind with the seeker looming over the house as a giant: carry crumbs to a mouse hole, chase the golden one, set off the kettle and the gramophone, disguise as a teapot, tiptoe so you leave no dust, and freeze when the gaze lands on you. Caught mice come back as ghosts and haunt the furniture to fool the seeker. Three houses (a dollhouse, a castle and a toy shop), three house rules, and everyone takes a turn with the glasses. No glasses? Any spare laptop or phone can stand in for them, and computer mice fill an empty house.",
           "capabilities": ["browser-play", "shared-display", "phone-controllers"],
           "category": "Party",
-          "status": "in-progress",
-          "playTime": "1\u20132 min a turn",
-          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "hide and seek", "mice", "dollhouse", "prototype"]
+          "status": "ready",
+          "playTime": "10\u201325 min",
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "hide and seek", "mice", "dollhouse", "castle", "toy shop", "ghosts", "disguise", "big group"]
         },
         {
           "id": "island-settlers",

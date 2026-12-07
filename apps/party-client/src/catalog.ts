@@ -15,7 +15,7 @@ const details: Record<string, Pick<CatalogGame, 'category' | 'status' | 'playTim
   'hijinks': { category:'Party',status:'ready',playTime:'All night',searchTerms:['jokes','writing','drawing','trivia','bluffing','voting','minigames','party pack','trophies'] },
   'trolley-court': { category:'Party',status:'ready',playTime:'20–45 min',searchTerms:['cards','trolley problem','debate','arguing','teams','judge','jury','dilemma','writing','big group'] },
   'wall-gremlins': { category: 'Party', status: 'in-progress', playTime: '1–3 min a turn', searchTerms: ['xr', 'glasses', 'vr', 'ar', 'headset', 'haunted house', 'traps', 'jump scares', 'flinch', 'gremlins', 'prototype'] },
-  'teapot-tiptoe': { category: 'Party', status: 'in-progress', playTime: '1–2 min a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'hide and seek', 'mice', 'dollhouse', 'prototype'] },
+  'teapot-tiptoe': { category: 'Party', status: 'ready', playTime: '10–25 min', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'hide and seek', 'mice', 'dollhouse', 'castle', 'toy shop', 'ghosts', 'disguise', 'big group'] },
   'blockwild': { category:'Sandbox',status:'ready',playTime:'Open-ended',searchTerms:['building','crafting','exploration','creative','survival','3d','city','driving','open world'] },
   'kitchen-rush': { category:'Co-op',status:'ready',playTime:'3–5 min / level',searchTerms:['cooking','teamwork','campaign','3d','kitchens','big group'] },
   'duck-duck-splat': { category:'Party',status:'in-progress',playTime:'1 min a turn',searchTerms:['xr','glasses','ar','vr','headset','pies','dodge','chefs','bakery','cake','prototype'] },
