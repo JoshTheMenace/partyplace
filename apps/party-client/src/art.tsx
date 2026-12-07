@@ -13,6 +13,7 @@ export const gameLooks: Record<string, { tone: 'sun' | 'coral' | 'sky' | 'lime' 
   'trolley-court': { tone: 'sky', verb: 'Stack the tracks. Plead your case. Pull the lever?' },
   'wall-gremlins': { tone: 'grape', verb: 'One in the glasses. The rest in the walls.' },
   'duck-duck-splat': { tone: 'coral', verb: 'Duck. Swat. Wear the cake.' },
+  'thin-air': { tone: 'sky', verb: 'Draw it in mid-air. Everyone else guesses.' },
   'tiny-town-tantrum': { tone: 'sky', verb: 'One giant. One toy town. Floor it.' },
   'somethings-off': { tone: 'grape', verb: 'Memorise it. Lights out. What changed?' },
   'bad-advice': { tone: 'sun', verb: 'Everyone shouts. Somebody is lying.' },
@@ -20,6 +21,7 @@ export const gameLooks: Record<string, { tone: 'sun' | 'coral' | 'sky' | 'lime' 
 export function GameArt({ id, className = '' }: { id: string; className?: string }) {
   if (id === 'inkwave') return <img src="/games/inkwave/assets/stages/tidewater-day.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
   if (id === 'night-job') return <img src="/games/night-job/cover.png" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
+  if (id === 'thin-air') return <img src="/games/thin-air/cover.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
   if (id === 'sky-clash') return <SkyClashArt className={`kp-game-art ${className}`}/>;
   if (id === 'starship-scramble') return <StarshipArt className={className}/>;
   const tone = gameLooks[id]?.tone ?? 'sun';

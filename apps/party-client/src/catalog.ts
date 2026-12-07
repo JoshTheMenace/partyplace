@@ -19,7 +19,7 @@ const details: Record<string, Pick<CatalogGame, 'category' | 'status' | 'playTim
   'blockwild': { category:'Sandbox',status:'ready',playTime:'Open-ended',searchTerms:['building','crafting','exploration','creative','survival','3d','city','driving','open world'] },
   'kitchen-rush': { category:'Co-op',status:'ready',playTime:'3–5 min / level',searchTerms:['cooking','teamwork','campaign','3d','kitchens','big group'] },
   'duck-duck-splat': { category:'Party',status:'in-progress',playTime:'1 min a turn',searchTerms:['xr','glasses','ar','vr','headset','pies','dodge','chefs','bakery','cake','prototype'] },
-  'thin-air': { category: 'Party', status: 'in-progress', playTime: '1 min a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'draw and guess', 'air drawing', 'guessing', 'words', 'prototype'] },
+  'thin-air': { category: 'Party', status: 'ready', playTime: '10–30 min', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'draw and guess', 'air drawing', 'drawing', 'guessing', 'words', 'charades', 'teams', 'big group'] },
   'tiny-town-tantrum': { category: 'Party', status: 'in-progress', playTime: '90 sec a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'giant', 'toy town', 'driving', 'smash', 'hands', 'prototype'] },
   'somethings-off': { category: 'Party', status: 'in-progress', playTime: '90 sec a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'memory', 'spot the difference', 'sabotage', 'hidden changes', 'prototype'] },
   'bad-advice': { category: 'Party', status: 'in-progress', playTime: '2 min a turn', searchTerms: ['xr', 'glasses', 'ar', 'vr', 'headset', 'liar', 'bluffing', 'trust', 'shouting', 'social deduction', 'levers', 'prototype'] },

@@ -341,20 +341,20 @@
         {
           "id": "thin-air",
           "title": "Thin Air",
-          "description": "One of you wears the glasses and draws a secret word in mid-air. Everyone else races to guess it.",
-          "players": { "min": 1, "max": 9 },
+          "description": "Draw and guess for XR glasses. One of you wears the glasses and draws a secret word in mid-air; everyone else races to type what it is. Nearly 1,600 words that are harder than a house, words you write for each other, teams, twists, and a gallery of the evening's best at the end.",
+          "players": { "min": 1, "max": 64 },
           "supportsSolo": false,
           "requiresSharedDisplay": true,
           "cooperative": false,
           "controls": ["Phone controllers"],
           "launch": "room",
           "creator": { "name": "PartyPlay" },
-          "detail": "A prototype for XR glasses. The wearer picks one of three secret words and draws it in the air with a pinch: a glowing ribbon that hangs in their own room. The TV shows the drawing grow, from where the artist stands and from the side. Up to eight people type guesses on phones; faster is worth more, a near miss gets a quiet 'so close', and the artist scores for everyone who gets it. Everyone takes a turn with the glasses. No glasses? Any spare laptop or phone can stand in for them and draw with a mouse or a finger, and computer guessers fill a small room.",
+          "detail": "The wearer flips through secret cards, pinches one and draws it in the air: a glowing ribbon that hangs in their own room, with real depth. The TV shows it grow from over the artist's shoulder and from the side, so the room sees which line is in front. Up to 63 people type guesses on phones; faster is worth more, a near miss gets a quiet 'so close', hints arrive as the clock runs, and the artist scores for everyone who gets it. At the reveal the room votes for the funniest wrong guess. Twenty themed packs in three default tiers (medium, tricky, fiendish), a hat of words the room writes for each other, two teams, and twists such as vanishing ink, or ink the artist cannot see. A first-time wearer learns the pen in a ten-second lesson inside the glasses. The evening ends with a gallery that redraws the best drawings line by line, and awards. No glasses? Any spare laptop or phone can stand in for them and draw with a mouse or a finger, and computer guessers fill a small room.",
           "capabilities": ["browser-play", "shared-display", "phone-controllers"],
           "category": "Party",
-          "status": "in-progress",
-          "playTime": "1 min a turn",
-          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "draw and guess", "air drawing", "guessing", "words", "prototype"]
+          "status": "ready",
+          "playTime": "10\u201330 min",
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "draw and guess", "air drawing", "drawing", "guessing", "words", "charades", "teams", "big group"]
         },
         {
           "id": "tiny-town-tantrum",

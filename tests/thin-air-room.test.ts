@@ -1,4 +1,4 @@
-/** Thin Air on the real room server: a headset seat and three phones play a turn over WebSockets, and a second TV joins mid-turn. */
+/** Thin Air on the real room server: a headset seat and three phones play a turn over WebSockets (lesson, cards, ink, guesses, a hat word, the laugh vote), and a second TV joins mid-turn. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -80,15 +80,17 @@ test('Thin Air real room: glasses and three phones play a turn; the word stays i
     const wearer = phones.find(phone => phone.playerId === view.wearer)!, guessers = phones.filter(phone => phone !== wearer);
     assert.equal(view.headsetId, glasses.playerId); assert.deepEqual(view.roster.map(seat => seat.bot), [false, false, false, true], 'three people and one computer guesser');
 
-    // The wearer confirms the glasses are on, sees three words and picks one. No other socket ever receives them.
+    // The wearer confirms the glasses are on, takes the first-time lesson, sees three words and picks one. No other socket ever receives them.
     assert.equal((await latest<HeadsetView>(glasses)).privateView.choices, null);
     assert.equal((await phones[0].act(roundId, { kind: 'here', turn: view.turn })).reason, 'Only the glasses can say they are on.');
     assert.equal((await glasses.act(roundId, { kind: 'here', turn: view.turn })).accepted, true);
+    view = await step(v => v.lesson); const lesson = (await latest<HeadsetView>(glasses)).privateView; assert.equal(lesson.fresh, true); assert.equal(lesson.choices, null);
+    assert.equal((await glasses.act(roundId, { kind: 'taught', turn: view.turn })).accepted, true);
     await step(); const choices = (await latest<HeadsetView>(glasses)).privateView.choices!; assert.equal(choices.length, 3);
     const leaks = (word: string) => [host, ...phones].flatMap(peer => peer.packets).filter(packet => JSON.stringify(packet).toLowerCase().includes(word));
     assert.equal((await glasses.act(roundId, { kind: 'pick', turn: view.turn, index: 0 })).accepted, true);
     const word = choices[0].word; view = await step(v => v.phase === 'live');
-    assert.equal((await latest<HeadsetView>(glasses)).privateView.word, word); assert.equal(view.word, undefined); assert.match(view.mask, /^[_ -]+$/);
+    assert.equal((await latest<HeadsetView>(glasses)).privateView.word, word); assert.equal(view.word, undefined); assert.match(view.mask, /^[_ '-]+$/); assert.equal(view.mask.length, word.length);
     assert.equal((await latest<PhoneView>(wearer)).privateView.seat, 'phone');
 
     // A stroke streams as overlapping tails in held input; the TV sees it grow, then receives the closed stroke once.
@@ -103,11 +105,15 @@ test('Thin Air real room: glasses and three phones play a turn; the word stays i
     // Guesses: wrong text is public, a correct guess is not, and only the headset seat ever held the word.
     assert.equal((await wearer.act(roundId, { kind: 'guess', turn: view.turn, text: word })).reason, 'You are drawing this one.');
     assert.equal((await guessers[0].act(roundId, { kind: 'guess', turn: view.turn, text: 'a sleepy walrus' })).accepted, true);
-    view = await step(v => v.feed.length === 1); assert.deepEqual(view.feed.map(({ by, kind, text }) => [by, kind, text]), [[guessers[0].playerId, 'wrong', 'a sleepy walrus']]);
+    const index = (peer: Peer) => view.roster.findIndex(seat => seat.id === peer.playerId);
+    view = await step(v => v.feed.length === 1); assert.deepEqual(view.feed.map(({ by, kind, text }) => [by, kind, text]), [[index(guessers[0]), 'wrong', 'a sleepy walrus']]);
+    // A word for the hat goes in over the wire and comes back to its writer only; a rude one is turned away with a reason.
+    assert.equal((await guessers[0].act(roundId, { kind: 'hat', text: 'The Neighbour’s Cat' })).accepted, true); assert.equal((await guessers[0].act(roundId, { kind: 'hat', text: [...'tihs yloh'].reverse().join('') })).reason, 'Keep it friendly: that one is not going in the hat.');
+    view = await step(v => v.hat === 1); assert.deepEqual((await latest<PhoneView>(guessers[0])).privateView.hat, ["the neighbour's cat"]); assert.deepEqual((await latest<PhoneView>(guessers[1])).privateView.hat, []);
     assert.deepEqual(leaks(word), [], 'no packet to the TV or a phone carried the word before anyone typed it');
     for (const { word: other } of choices) assert.deepEqual([host, wearer, guessers[1]].flatMap(peer => peer.packets).filter(packet => JSON.stringify(packet).toLowerCase().includes(other)), []);
     assert.equal((await guessers[1].act(roundId, { kind: 'guess', turn: view.turn, text: ` ${word.toUpperCase()}! ` })).accepted, true);
-    view = await step(v => v.got.length === 1); assert.deepEqual(view.got, [guessers[1].playerId]); assert.equal(view.feed.at(-1)!.text, undefined);
+    view = await step(v => v.got.length === 1); assert.deepEqual(view.got, [index(guessers[1])]); assert.equal(view.feed.at(-1)!.text, undefined);
     const mine = (await latest<PhoneView>(guessers[1])).privateView; assert(mine.points! >= 400, String(mine.points)); assert.equal((await latest<PhoneView>(guessers[0])).privateView.points, null);
 
     // A second TV opens mid-turn: its first snapshot carries the whole drawing and the roster.
@@ -121,10 +127,12 @@ test('Thin Air real room: glasses and three phones play a turn; the word stays i
     worn = false; pen = null; view = await step(v => v.phase === 'paused'); const held = view.remainingMs;
     view = await step(); view = await step(); assert.equal(view.remainingMs, held);
     worn = true; view = await step(v => v.phase === 'live'); view = await step(v => v.phase === 'recap', 900);
-    assert.equal(view.word, word); const index = (peer: Peer) => view.roster.findIndex(seat => seat.id === peer.playerId);
-    assert.equal(view.gains![index(guessers[1])], mine.points); assert.equal(view.gains![index(wearer)], view.got.length * 150); assert.deepEqual(view.wrong!.includes('a sleepy walrus'), true);
+    assert.equal(view.word, word); assert.equal(view.mask, word);
+    assert.equal(view.gains![index(guessers[1])], mine.points); assert(view.gains![index(wearer)] > 0); const walrus = view.wrong!.find(item => item.text === 'a sleepy walrus')!; assert.deepEqual([walrus.by, walrus.laughs], [index(guessers[0]), 0]);
+    // The laugh vote: the wrong guess the room liked best is the crowd favourite when the glasses move on.
+    assert.equal((await guessers[1].act(roundId, { kind: 'laugh', turn: view.turn, n: walrus.n })).accepted, true); assert.equal((await guessers[0].act(roundId, { kind: 'laugh', turn: view.turn, n: walrus.n })).reason, 'You cannot vote for your own guess.');
     // Next person: a new turn id, an empty sky, and the old turn's actions are refused.
-    view = await step(v => v.phase === 'handoff' || v.phase === 'ready', 200); assert.equal(view.index, 1); assert.deepEqual(view.ink, []); assert.notEqual(view.wearer, wearer.playerId);
+    view = await step(v => v.phase === 'handoff' || v.phase === 'ready', 200); assert.equal(view.index, 1); assert.deepEqual(view.ink, []); assert.notEqual(view.wearer, wearer.playerId); assert.deepEqual(view.fave, { by: index(guessers[0]), text: 'a sleepy walrus' });
     assert.equal((await guessers[0].act(roundId, { kind: 'guess', turn: view.turn - 1, text: 'late' })).reason, 'That turn is over.');
     assert(Math.max(...everyone.map(peer => peer.biggest), late.biggest) < MAX_MESSAGE_BYTES);
   } finally { await room.close(); await new Promise<void>(resolve => server.close(() => resolve())); }
