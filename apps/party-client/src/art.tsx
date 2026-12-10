@@ -24,6 +24,7 @@ export function GameArt({ id, className = '' }: { id: string; className?: string
   if (id === 'night-job') return <img src="/games/night-job/cover.png" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
   if (id === 'teapot-tiptoe') return <img src="/games/teapot-tiptoe/cover.png" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
   if (id === 'thin-air') return <img src="/games/thin-air/cover.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
+  if (id === 'wall-gremlins') return <img src="/games/wall-gremlins/cover.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
   if (id === 'sky-clash') return <SkyClashArt className={`kp-game-art ${className}`}/>;
   if (id === 'starship-scramble') return <StarshipArt className={className}/>;
   const tone = gameLooks[id]?.tone ?? 'sun';
@@ -46,9 +47,6 @@ export function GameArt({ id, className = '' }: { id: string; className?: string
         <path d="M226 58q0-18 12-18t12 18Zm32 0q0-18 12-18t12 18Z" fill="var(--kp-sky)"/><circle cx="238" cy="30" r="8" fill="var(--kp-sky)"/><circle cx="270" cy="30" r="8" fill="var(--kp-sky)"/><circle cx="238" cy="76" r="8" fill="var(--kp-coral)"/><path d="M226 104q0-18 12-18t12 18Z" fill="var(--kp-coral)"/>
         <path d="M22 52h82a8 8 0 0 1 8 8v32H14V60a8 8 0 0 1 8-8Z" fill="var(--kp-coral)"/><path d="M26 61h18v14H26Zm28 0h18v14H54Zm28 0h18v14H82Z" fill="var(--kp-cream)"/><path d="M64 52 48 30" fill="none"/><circle cx="34" cy="97" r="8" fill="var(--kp-ink)"/><circle cx="92" cy="97" r="8" fill="var(--kp-ink)"/>
         <path d="M146 126h26" fill="none"/><path d="m159 124 12-36" fill="none" strokeWidth="6"/><circle cx="172" cy="84" r="8" fill="var(--kp-sun)"/></>}
-      {id === 'wall-gremlins' && <><path d="M58 114V20h184v94M104 114V64h46M150 20v44M196 114V70" fill="none" strokeWidth="7"/>
-        <rect x="112" y="80" width="30" height="20" rx="8" fill="var(--kp-cream)"/><rect x="150" y="80" width="30" height="20" rx="8" fill="var(--kp-cream)"/><path d="M142 88h8M112 88l-10-6m78 6 10-6" fill="none"/>
-        <circle cx="214" cy="44" r="6" fill="var(--kp-lime)"/><circle cx="231" cy="44" r="6" fill="var(--kp-lime)"/><path d="m82 34 4 9 10 1-8 6 3 10-9-5-9 5 3-10-8-6 10-1Z" fill="var(--kp-sun)"/></>}
       {id === 'tiny-town-tantrum' && <><path d="M40 112h220" fill="none" strokeWidth="7"/><path d="M58 112V84h30v28Zm38 0V70l16-12 16 12v42Z" fill="var(--kp-sky)"/><path d="M196 112V78h26v34Z" fill="var(--kp-lime)"/><path d="M226 112V92h22v20Z" fill="var(--kp-coral)"/>
         <path d="M134 98h36a6 6 0 0 1 6 6v6h-48v-6a6 6 0 0 1 6-6Z" fill="var(--kp-coral)"/><circle cx="140" cy="111" r="5" fill="var(--kp-ink)"/><circle cx="164" cy="111" r="5" fill="var(--kp-ink)"/>
         <path d="M112 8h76l4 30q14-12 22-4t-12 30q-10 12-28 12h-40q-22 0-26-22Z" fill="var(--kp-cream)"/><path d="M132 10v24m18-24v26m18-26v24" fill="none"/><path d="m92 88-12-8m128 6 12-8M150 90V82" fill="none" stroke="var(--kp-sun)"/></>}

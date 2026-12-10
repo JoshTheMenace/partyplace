@@ -300,10 +300,10 @@
         {
           "id": "wall-gremlins",
           "title": "Wall Gremlins",
-          "description": "XR prototype. One of you wears the glasses and explores a crooked old house, hunting three cogs to open its Great Door. Everyone else is a gremlin in its walls: watching through the vents, setting traps and jump scares, and moving the house about from their phones.",
+          "description": "One of you wears the glasses and hunts three cogs through a house that will not sit still. Everyone else is a gremlin in its walls: setting traps and jump scares, picking pockets and pulling the levers from their phones.",
           "players": {
             "min": 1,
-            "max": 9
+            "max": 64
           },
           "supportsSolo": false,
           "requiresSharedDisplay": true,
@@ -315,15 +315,15 @@
           "creator": {
             "name": "PartyPlay"
           },
-          "detail": "A prototype for XR glasses. The wearer explores Crookback House, eight crooked rooms on three levels, by looking at a glowing wisp and pinching to blink there: find three cogs, wake the Great Door and get out before the clock runs down. Up to eight people on phones are gremlins in the walls. Each looks into a room through a vent in live 3D, runs the ducts on a plan of the house, and spends energy on boo traps, goo, fake cogs, the room's lever (a bookcase, a drawbridge, a shutter, a trapdoor), a pounce, the lights, or a clockwork bug they steer by thumb. The house never seals the wearer in. The wearer has a lantern that shows up fakes and a boxing glove for any gremlin caught leaning out. The TV shows the wearer's view and the house with its lid off, and scores how hard they flinch. Everyone takes a turn in the glasses. No glasses? Any spare laptop or phone can stand in for them, and computer gremlins fill a small room. Jump scares can be switched off.",
+          "detail": "The wearer explores one of two houses, crooked old Crookback House or the painted Tatters Playhouse, by looking at a glowing wisp and pinching to blink there: find three cogs, wake the Great Door and get out before the clock runs down. A first-time wearer learns the blink, the lantern and the boxing glove in a short lesson inside the glasses, then picks a charm for the turn. Up to 63 people on phones are gremlins in the walls: eight gremlins at most, shared by packs when the room is big. Each looks into a room through a vent in live 3D, runs the ducts on a plan of the house, and spends energy on boo traps, goo, fake cogs, the room's lever, a pounce, the lights, a clockwork bug steered by thumb, or picking the wearer's pocket. The house never seals the wearer in, a fake cog can be told by its shape, and the lantern, a sharp look and the glove all answer back. The TV shows the wearer's view and the house with its lid off, scores how hard they flinch and replays the best one, and ends the evening with awards. Everyone takes a turn in the glasses. No glasses? Any spare laptop or phone can stand in for them, and computer gremlins fill a small room. Jump scares can be switched off for the room or for one wearer.",
           "capabilities": [
             "browser-play",
             "shared-display",
             "phone-controllers"
           ],
           "category": "Party",
-          "status": "in-progress",
-          "playTime": "1–3 min a turn",
+          "status": "ready",
+          "playTime": "10\u201330 min",
           "searchTerms": [
             "xr",
             "glasses",
@@ -335,7 +335,8 @@
             "jump scares",
             "flinch",
             "gremlins",
-            "prototype"
+            "theatre",
+            "big group"
           ]
         },
         {

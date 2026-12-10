@@ -11,7 +11,7 @@ test('library exposes all twenty games and truthful solo, shared-screen and deve
   assert.deepEqual(filterCatalog(catalog, '', 'solo').map(g => g.id), ['kart-party','inkwave','phonedig','hotpot','starship-scramble','island-settlers','blockwild','kitchen-rush']);
   assert.deepEqual(filterCatalog(catalog, '', 'no-tv').map(g => g.id), ['kart-party','inkwave','phonedig','hotpot','starship-scramble','island-settlers','blockwild','kitchen-rush']);
   assert.deepEqual(filterCatalog(catalog, '', 'shared-screen').map(g => g.id), ['ichi','night-job','sky-clash','hijinks','trolley-court','wall-gremlins','teapot-tiptoe','duck-duck-splat','thin-air','tiny-town-tantrum','somethings-off','bad-advice']);
-  assert.deepEqual(filterCatalog(catalog, '', 'in-progress').map(g => g.id), ['island-settlers','sky-clash','wall-gremlins','duck-duck-splat','tiny-town-tantrum','somethings-off','bad-advice']);
+  assert.deepEqual(filterCatalog(catalog, '', 'in-progress').map(g => g.id), ['island-settlers','sky-clash','duck-duck-splat','tiny-town-tantrum','somethings-off','bad-advice']);
   assert.deepEqual(filterCatalog([{...catalog[0],status:'in-progress'}], '', 'in-progress').map(g=>g.id), ['kart-party']);
   assert.equal(filterCatalog(catalog, '', 'party').length, 14);
   assert.deepEqual(filterCatalog(catalog, '', 'co-op').map(g=>g.id).sort(), ['blockwild','kitchen-rush','night-job','phonedig','starship-scramble']);
