@@ -662,20 +662,20 @@
         {
           "id": "duck-duck-splat",
           "title": "Duck Duck Splat",
-          "description": "XR prototype. One of you wears the glasses and dodges for real; everyone else is a chef throwing food from their phone. Swat it back, wipe the cream off, punch the big cake away.",
-          "players": { "min": 1, "max": 9 },
+          "description": "A food fight you dodge for real. One of you wears the XR glasses and ducks, swats and wipes; everyone else is a chef throwing dinner from a phone. Three kitchens, a lesson for first-timers, and a show of the night's best splats at the end.",
+          "players": { "min": 1, "max": 33 },
           "supportsSolo": false,
           "requiresSharedDisplay": true,
           "cooperative": false,
           "controls": ["Phone controllers"],
           "launch": "room",
           "creator": { "name": "PartyPlay" },
-          "detail": "A prototype for XR glasses. Everyone takes a one-minute turn in the glasses, standing on a spot in a midnight bakery while the others play chefs behind the counter, each looking out from their own chef and dragging on the phone to aim. Pies first, then a frenzy where every food asks a different move: duck under a pizza, lean round a baguette, swat a water balloon. Swat something back and that chef's phone is creamed until they rub it clean; cream on the wearer's view comes off with a real hand. The turn ends with one cake the whole room charges and the wearer punches away with both hands. The TV shows the wearer as an avatar getting messier, with their own view in a corner. One device is the glasses (any laptop can stand in for them), one to eight people hold phones, and computer chefs fill in when the room is small.",
+          "detail": "Everyone takes a one-minute turn in the glasses, standing on a spot in a kitchen while the others are chefs behind the counter, each looking over their own chef's shoulder and dragging on the phone to aim. Every food asks a different move: duck under a pizza, lean round a baguette, get your head through a sprinkle ring, never swat a jelly. Swat something back with an open hand and that chef's phone is creamed until they rub it clean; cream on the wearer's view comes off with a real hand. Three kitchens (a midnight bakery, a neon noodle bar and a sundae parlour), each with its own menu and a gadget the house lobs the wearer to fight back with: a cream cannon, a wok lid, a service bell. Chefs earn three-at-once specials, the whole counter throws together on a volley, and every turn ends with one big cake the whole room charges and the wearer punches away with both hands. A first-time wearer learns to lean, wipe, swat and punch in a short lesson inside the glasses, by doing each once. Up to 32 people play: six chefs stand at the counter at a time, the shifts change every few seconds, and everyone else cooks orders for them. The TV shows the wearer as an avatar getting messier with their own view in a corner, replays each turn's best moment, and ends the evening with the night's best splats and awards. Nothing needs a step, a jump or a lunge, and anyone can take a gentle, seated turn. No glasses? Any spare laptop or phone can stand in for them, and computer chefs fill a small room.",
           "capabilities": ["browser-play", "shared-display", "phone-controllers"],
           "category": "Party",
-          "status": "in-progress",
-          "playTime": "1 min a turn",
-          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "pies", "dodge", "chefs", "bakery", "cake", "prototype"]
+          "status": "ready",
+          "playTime": "5–15 min",
+          "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "food fight", "pies", "dodge", "chefs", "kitchen", "bakery", "cake", "big group"]
         }
       ]
     }
