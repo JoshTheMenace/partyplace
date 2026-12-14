@@ -30,7 +30,9 @@ Open the printed address. Choose a game directly or host a room and invite phone
 
 ## Local host download
 
-`npm run package:local-host -- <run-name>` builds a self-contained macOS folder under `output/local-host/<run>/`: `PartyPlay.app` with the client, all installed games, the curated catalog and a bundled Node runtime, plus `Stop PartyPlay.command`. Double-click the app on a Mac with nothing installed; the browser opens the shared display and phones join over the same Wi-Fi. Saves live in `~/Library/Application Support/PartyPlay`. Hosted and local builds are one application: `/api/health` reports `host: "hosted"` or `"local"`, and only a local host offers the loopback-only stop endpoint. Details, verification and limits: [docs/LOCAL-HOST.md](docs/LOCAL-HOST.md).
+`npm run package:local-host -- <run-name>` builds a Mac folder in `output/local-host/<run>/` with the games, catalog and Node runtime. Double-click **PartyPlay.app** for normal hosting. For glasses, double-click **Start PartyPlay XR.command** instead and leave that window open. The browser opens the TV view. Phones join over the same Wi-Fi and the lobby shows an HTTPS link for the glasses.
+
+Both launchers use the same saves in `~/Library/Application Support/PartyPlay`. Finish your room before switching launchers. **Stop PartyPlay.command** ends either session. See the [local host guide](docs/LOCAL-HOST.md) for requirements and checks.
 
 ## Games
 
@@ -38,7 +40,7 @@ The [catalog](catalog/sources.json) lists 20 games. Each game’s page explains 
 
 ### Play with XR glasses
 
-Choose **XR glasses** in Discover. One person wears the glasses and uses their hands. A TV mirrors the action and each phone has its own controls. You can try the games with a spare browser as a stand-in headset. The [XR guide](docs/party-platform/XR.md) has the setup steps, controls and hardware checklist.
+Choose **XR glasses** in Discover. Solo, the glasses are enough. In a group, each player joins by phone, including the first wearer. The TV mirrors the game. To try it on one computer, choose **Open stand-in setup** in the TV lobby. Join in the new window, choose **Stand-in headset** and start the game on the TV. Keep both windows visible. The [XR guide](docs/party-platform/XR.md) has the setup steps, controls and hardware checklist.
 
 | Game | In the glasses | On phones | Up to |
 | --- | --- | --- | ---: |

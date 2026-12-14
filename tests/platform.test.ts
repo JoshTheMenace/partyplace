@@ -1,3 +1,4 @@
+import { parseXrSeat, validateXrStart } from '../packages/party-xr/src/seats';
 import { serveWorldSave } from '../apps/party-server/src/world-http';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -573,6 +574,66 @@ test('a room refuses sockets beyond two per seat and display', async () => {
     for (let i = 0; i < MAX_ROOM_SOCKETS; i++) await h.connect();
     const socket = new WebSocket(h.url.replace('http:', 'ws:') + '/ws'); socket.on('error', () => {});
     assert.equal(await new Promise<number>(resolve => socket.once('close', resolve)), 1013);
+  } finally { await h.close(); }
+});
+
+test('a released headset can watch, reclaim the glasses or join as a player without holding up the room', async () => {
+  const xr = makeGame('glasses', 3), regular = makeGame('regular', 3);
+  xr.manifest.xrHeadset = true;
+  xr.rules = { ...rules, parseLobbyChoice: parseXrSeat, validateStart: players => validateXrStart(players) };
+  regular.manifest.supportsSolo = true; regular.manifest.players.min = 1;
+  regular.rules = { ...rules, parseLobbyChoice: raw => raw ?? {} };
+  const h = await harness([xr, regular, makeGame('duo', 2)]);
+  try {
+    const { host, phones, welcomes, hostWelcome } = await room(h, 3), ids = welcomes.map(w => w.playerId);
+    const change = async (peer: Peer, type: string, payload = {}) => {
+      const { revision, lobbyId } = h.party.roomView();
+      peer.send(type, { lobbyId, ...payload });
+      await host.take('room.state', p => p.room.revision > revision);
+      return h.party.roomView();
+    };
+    const select = (gameId: string) => change(host, 'game.select', { gameId });
+    const ready = (i: number, ready = true) => change(phones[i], 'room.ready', { ready });
+    const glasses = { xr: 'headset', standIn: true };
+    const claim = (i: number) => change(phones[i], 'lobby.choice', { payload: glasses });
+    const play = async () => {
+      const { roundId, activePlayerIds } = await change(host, 'round.start');
+      assert.deepEqual(activePlayerIds, ids.slice(1));
+      for (const screen of [host, phones[1], phones[2]]) screen.send('round.ready', { roundId });
+      assert.equal((await phones[0].take('game.snapshot', p => p.roundId === roundId)).privateView, null);
+      await change(host, 'round.abort', { roundId });
+    };
+    await select('glasses'); await claim(0); await ready(0);
+    const replay = await select('glasses');
+    assert.deepEqual(replay.players[0].lobbyChoice, glasses);
+    assert(!replay.players[0].standby && !replay.players[0].ready);
+    await change(host, 'room.returnToPicker');
+    const regularLobby = await select('regular');
+    assert(regularLobby.players[0].standby && !regularLobby.players[0].lobbyChoice);
+    // Some lobbies send a draft on mount. Only an explicit Ready takes a spot.
+    assert((await change(phones[0], 'lobby.choice', { payload: { avatar: 1 } })).players[0].standby);
+    await change(host, 'room.play', { play: true }); await change(host, 'room.play', { play: false });
+    await ready(1); await ready(2); await play();
+    await select('duo'); await ready(1);
+    host.send('round.start'); assert.match((await host.take('error')).reason, /Every player/);
+    await ready(2); phones[0].send('room.ready', { ready: true });
+    assert.match((await phones[0].take('error')).reason, /All 2 spots/);
+    assert(h.party.roomView().players[0].standby);
+    await select('glasses'); await claim(0); await ready(0); await ready(0, false);
+    assert((await change(phones[0], 'lobby.choice', { payload: { xr: 'phone' } })).players[0].standby);
+    await claim(1); await ready(1); await ready(2); await play();
+    phones[0].socket.close();
+    await host.take('room.state', p => !p.room.players[0]?.connected && p.room.players[0]?.standby);
+    phones[0] = await h.connect();
+    phones[0].send('room.rejoin', { code: hostWelcome.room.code, token: welcomes[0].token });
+    assert((await phones[0].take('room.welcome')).room.players[0].standby);
+    assert(!(await ready(0)).players[0].standby);
+    await select('regular');
+    await change(phones[1], 'lobby.choice', { payload: { avatar: 2 } });
+    assert(!(await ready(1)).players[1].standby);
+    const next = await select('regular');
+    assert.deepEqual(next.players[1].lobbyChoice, { avatar: 2 });
+    assert(next.players.every(p => !p.standby && !p.ready));
   } finally { await h.close(); }
 });
 

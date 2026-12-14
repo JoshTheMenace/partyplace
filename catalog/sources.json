@@ -308,7 +308,7 @@
           "controls": ["XR glasses", "Phone controllers"],
           "launch": "room",
           "creator": {"name": "PartyPlay"},
-          "detail": "Look at a glowing wisp and pinch to blink across the room. Keep your lantern handy to spot fakes and shake off trouble. Explore a crooked house, an abandoned theatre and a moonlit conservatory. Gremlins steer clockwork bugs and move the walls. In big groups, scout vents and signal shortcuts for your pack. Play with gentle surprises or turn on jump scares and see the best flinch in replay.",
+          "detail": "Look at a glowing wisp and pinch to blink across the room. Keep your lantern handy to spot fakes and shake off trouble. Explore a crooked house, an abandoned theatre and a moonlit conservatory. Gremlins steer clockwork bugs and move the walls. In big groups, scout vents and signal shortcuts for your pack. Jump scares start on. Switch them off for everyone in Game rules or choose a Gentle turn in the glasses.",
           "capabilities": ["browser-play", "shared-display", "phone-controllers", "xr-glasses"],
           "category": "Party",
           "status": "ready",

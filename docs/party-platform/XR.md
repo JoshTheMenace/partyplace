@@ -29,9 +29,9 @@ npm run build:isolated -- xr-night
 npm run serve:isolated -- xr-night 4410
 ```
 
-1. On the TV, open `http://localhost:4410` and choose a game. Leave that tab open as the host.
-2. On another screen, or in a separate browser profile, join with the code and name this device **Glasses**. Expand **This device is the glasses** and choose **Stand-in headset (no XR)**. The room confirms this device before marking it ready.
-3. Other players scan the room QR code or choose **Join with a code**. On a phone choose **I’m on a phone · Ready**. When the glasses and players are ready, choose **Start game** on the TV.
+1. On the TV, open `http://localhost:4410` and choose a game. Keep that window visible as the host.
+2. Choose **Open stand-in setup** on the TV. In the new window, select **Join the room** and then **Stand-in headset (no XR)**. If a tab opens, drag it into its own window. Keep both windows visible while the game loads and aim in the stand-in window. For a group, keep private clues off the TV by joining with the room code on a separate device, expand **This device is the glasses** and choose **Stand-in headset (no XR)**.
+3. Solo, you can skip the phones. In a group, everyone including the first wearer joins on a phone. Scan the room QR code or choose **Join with a code**, then select **I’m on a phone · Ready**. When the glasses and players are ready, choose **Start game** on the TV.
 4. In the stand-in, move the mouse to point, click to pinch, hold to drag, and right-drag or use the arrow keys to look. WASD moves the head. R and F raise and lower it. On a touchscreen use one finger to point and pinch, two to look. Open **Stand-in headset** on this screen for game controls.
 
 If a page reloads, rejoin from the same browser profile. Check the room code and tap **Ready** again if prompted. **Back to picker** keeps the room together between games. One device can claim the headset at a time. To switch devices, unready that device and choose **Use as a phone instead**. The host can remove a disconnected seat.
@@ -54,6 +54,13 @@ npm run serve:isolated -- xr-night 4410 --https
 
 **On a slower device**, open **Settings** in the lobby and turn on **Use lighter 3D graphics** before starting. This only changes that screen. You can leave the TV on its normal setting while a phone or the glasses render fewer pixels. Changes during play take effect when the next game loads.
 
+### Mac local host
+
+In a packaged folder, double-click **Start PartyPlay XR.command** before you open a room. Keep its window open.
+A standard hosting session stays open if you try to switch during play. After the group finishes, stop hosting and open
+the XR launcher. It uses the same saves and the same stop command. The first launch needs OpenSSL or an existing
+certificate in `~/Library/Application Support/PartyPlay/tls/`. The usual app launcher still works for stand-in play.
+
 ### The https option
 
 | You type | What it does |
@@ -64,7 +71,7 @@ npm run serve:isolated -- xr-night 4410 --https
 | `PARTY_HTTPS_PORT=4443` | a different https port |
 | `PARTY_TLS_DIR=/path` | where `key.pem` and `cert.pem` live (default `output/tls`, which git ignores) |
 
-The certificate is made once with `openssl` for `localhost`, `127.0.0.1` and this computer's network addresses, and reused until one of them changes or it is a week from expiring. To avoid the browser warning altogether, put a certificate your devices already trust in that directory under the same two file names. Without the flag nothing changes: no second listener, no certificate. The packaged local host (`local-host.ts`) does not have the option yet.
+The certificate is made once with `openssl` for `localhost`, `127.0.0.1` and this computer's network addresses, and reused until one of them changes or it is a week from expiring. To avoid the browser warning altogether, put a certificate your devices already trust in that directory under the same two file names. Only the XR launcher or an explicit HTTPS option starts the second listener.
 
 ## Integration notes
 

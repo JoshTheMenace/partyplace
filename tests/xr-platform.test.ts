@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { X509Certificate } from 'node:crypto';
-import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { request } from 'node:https';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WebSocket } from 'ws';
 import { createPartyApp } from '../apps/party-server/src/app';
+import { freePort, startLocalHost } from '../apps/party-server/src/local-host';
 import { localCertificate, tlsNames } from '../apps/party-server/src/tls';
 import { PartySession } from '../packages/party-client/src/session';
 import { usesScene } from '../packages/party-runtime/src/index';
@@ -41,12 +43,17 @@ test('held input stops on a hidden page, except while an immersive session prese
     const room = { id: 'r', code: 'ABCDEF', revision: 1, phase: 'playing', hostId: 'host', hostConnected: true, players: [{ id: 'glasses', name: 'Glasses', color: '#fff', connected: true, ready: true }], gameId: 'wall-gremlins', settings: {}, roundId: 'round', activePlayerIds: ['glasses'], startAt: null, preparationDeadline: null, notice: null };
     socket.onmessage?.({ data: JSON.stringify({ v: '1.0', type: 'room.welcome', clientId: 'glasses', playerId: 'glasses', token: 't', room, games: [] }) });
     const inputs = () => sent.filter(message => message.type === 'input.state').map(message => message.payload[0]);
-    // Held input leaves at most once per 25 ms of real time: wait that out, then let the session's own timer flush.
-    const settle = () => { for (const until = performance.now() + 30; performance.now() < until;); t.mock.timers.tick(16); };
+    let now = 100;
+    t.mock.method(performance, 'now', () => now);
+    const settle = () => { now += 30; t.mock.timers.tick(16); };
     // (An accepted hold keeps resending its last value; what matters is which new values get through.)
     session.setInput([1]); settle(); assert(inputs().includes(1), 'a visible page sends');
     page.hidden = true; session.setInput([2]); settle(); assert(!inputs().includes(2), 'a hidden page does not');
     session.immersive = true; session.setInput([3]); settle(); assert(inputs().includes(3), 'a presenting headset does, even if its 2D page reports hidden');
+    // The device can go to sleep 11 ms after a held pinch, before the next timer or animation frame.
+    now += 30; session.setInput([5]); now += 11; session.setInput([0]); assert.equal(inputs().at(-1), 5);
+    session.flushInput(); assert.equal(inputs().at(-1), 0);
+    const count = inputs().length; session.flushInput(); assert.equal(inputs().length, count);
     session.immersive = false; session.setInput([4]); settle(); assert(!inputs().includes(4));
   } finally { session.dispose(); for (const [key, descriptor] of originals) if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
 });
@@ -63,7 +70,38 @@ test('the local certificate covers this machine, is private, and is reused until
     const again = localCertificate(directory, names); assert.equal(again.created, false); assert.equal(again.cert, first.cert);
     assert.equal(localCertificate(directory, [...names, 'IP:10.0.0.9']).created, true, 'a new address needs a new certificate');
     assert.equal(localCertificate(directory, names, Date.now() + 362 * 86400000).created, true, 'so does one about to expire');
+    assert.deepEqual((await readdir(directory)).sort(), ['cert.pem', 'key.pem']);
   } finally { await rm(directory, { recursive: true, force: true }); }
+});
+test('XR local host advertises both ports, rolls back a failed start and reuses the room', { skip: !openssl && 'openssl is not installed' }, async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'party-xr-host-'));
+  let close: (() => Promise<void>) | undefined;
+  t.after(async () => { await close?.(); await rm(directory, { recursive: true, force: true }); });
+  const occupied = createServer();
+  await new Promise<void>(done => occupied.listen(0, '0.0.0.0', done));
+  t.after(() => { occupied.close(); });
+  const busy = (occupied.address() as { port: number }).port, port = await freePort(4970);
+  const env = { PARTY_DATA_DIR: directory, PARTY_NO_OPEN: '1', PORT: String(port), PARTY_HTTPS: '1' };
+  await assert.rejects(startLocalHost({ ...env, PARTY_HTTPS_PORT: String(busy) }, directory), { code: 'EADDRINUSE' });
+  const host = await startLocalHost(env, directory);
+  close = host.close;
+  assert.equal(host.port, port);
+  const server = `http://127.0.0.1:${port}`;
+  const addresses = await (await fetch(server + '/api/addresses')).json() as { securePort: number };
+  assert(host.securePort && host.securePort !== port);
+  assert.equal(addresses.securePort, host.securePort);
+  const ca = await readFile(join(directory, 'tls/cert.pem'));
+  const id = await new Promise<string>((done, fail) => {
+    request({ host: '127.0.0.1', port: host.securePort, path: '/api/health', ca }, res => {
+      let body = '';
+      res.on('data', chunk => body += chunk);
+      res.on('end', () => done(body));
+    }).on('error', fail).end();
+  });
+  assert.equal(JSON.parse(id).instanceId, host.instanceId);
+  const reused = await startLocalHost(env, directory);
+  assert(reused.reused);
+  assert.equal(reused.securePort, host.securePort);
 });
 test('the https listener serves the same app and the same rooms as http; http is unchanged without it', { skip: !openssl && 'openssl is not installed' }, async () => {
   const directory = await mkdtemp(join(tmpdir(), 'party-tls-')), tls = localCertificate(directory, ['DNS:localhost', 'IP:127.0.0.1']);

@@ -5,7 +5,7 @@ export type DetailedGame = CatalogGame;
 export const capabilityCopy: Record<Capability, { label: string; note: string }> = {
   'browser-play': { label: 'Plays in the browser', note: 'Nothing to install. Open the link and play.' },
   'shared-display': { label: 'One shared screen', note: 'For group play, share a laptop or TV.' },
-  'xr-glasses': { label: 'One pair of XR glasses', note: 'Join the room from the glasses over HTTPS. To try it without glasses, join on a spare screen and choose Stand-in headset.' },
+  'xr-glasses': { label: 'One pair of XR glasses', note: 'Join the glasses over HTTPS or choose Stand-in headset on a spare screen. Each person in a group also joins by phone.' },
   'phone-controllers': { label: 'Phones are the controllers', note: 'Players join with the QR code or six-letter room code.' },
   'solo': { label: 'Solo play', note: 'Play alone on this device.' },
   'keyboard': { label: 'Keyboard', note: 'Play with a keyboard.' },

@@ -1,19 +1,26 @@
 # PartyPlay Local Host
 
-A downloadable folder that hosts the full PartyPlay library on one Mac: the shared display, the room server and all nine games, with a bundled runtime. Nothing needs to be installed first: no Node, npm, Git or checkout. Phones on the same Wi-Fi join exactly as they do with the hosted site.
+The downloaded folder runs the shared display, room server and [installed catalog](../catalog/sources.json) on a Mac. It includes the Node runtime. Phones join over the same Wi-Fi.
 
-Status, 2026-09-10: first slice. Produced and tested on this Apple silicon Mac only. Requires macOS 13.5 or later, the minimum for the bundled Node.js 24 runtime. It bundles the games compiled into the app; installing additional games or remixes into a local host is later work.
+The first distribution was tested on Apple silicon in September 2026. Its Node.js 24 runtime required macOS 13.5 or later. The XR launcher still needs an end-to-end check on a Mac with physical glasses.
 
 ## What the user gets
 
 `PartyPlay Local Host/`
-- `PartyPlay.app`: double-click to start. Opens the browser at `http://localhost:4350` (or the next free port) and prints phone URLs to the log. Opening it again while running only reopens the browser; it never starts a second copy.
-- `Stop PartyPlay.command`: double-click to stop the host from Finder.
-- `README.txt`: the short version of this page.
+- Double-click **PartyPlay.app** to open the dashboard at `http://localhost:4350` or the next free port. Opening it again reuses the running host.
+- For glasses, double-click **Start PartyPlay XR.command** before opening a room. Keep its window open while you play.
+- **Stop PartyPlay.command** ends either kind of session.
+- **README.txt** has quick instructions.
 
 Inside the app: `Contents/Resources/node` (Node.js runtime, thinned to this Mac's architecture), `Contents/Resources/app/` (`local-host.mjs`, `client/`, `catalog/sources.json`) and `Contents/Resources/LICENSES/` (Node.js license, bundled package licenses, notice for fonts and music).
 
 User data never lives in the folder. Default location: `~/Library/Application Support/PartyPlay/` with `world-saves/` (per-room autosaves, same format as the hosted server), `logs/local-host.log`, `instance.json` (port, pid, a random instance id and a random stop token for the running host, mode 0600) and a transient `startup.lock`. Deleting or replacing the folder keeps saves. `PARTY_DATA_DIR` overrides the location.
+
+## Using glasses
+
+Choose **Discover → XR glasses** on the Mac. The XR launcher adds HTTPS for the glasses. It uses the next available port after HTTP unless you set `PARTY_HTTPS_PORT`. Both links lead to the same rooms. If the normal host is already running, finish your room and stop hosting before opening the XR launcher.
+
+On first use the launcher needs the `openssl` command or an existing certificate and key. By default it keeps them in the data folder under `tls/`. Set `PARTY_TLS_DIR` to choose another folder. Check the [XR setup guide](party-platform/XR.md) for certificate trust and the stand-in option.
 
 ## Stopping
 
@@ -44,7 +51,7 @@ The same `npm run build` used for the hosted server now also emits `local-host.m
 PARTY_LOCAL_HOST_APP="$PWD/output/local-host/<run>/PartyPlay Local Host/PartyPlay.app" node --import tsx --test tests/local-host.test.ts
 ```
 
-The packaged test launches the app with no Node on `PATH` and a temporary `PARTY_DATA_DIR`, waits for `/api/health` to report `host: "local"` with nine games and the recorded instance id, fetches the catalog, the page and a bundled Kart asset, launches again and confirms reuse, runs `Stop PartyPlay.command` against a record with a forged identity and confirms the host is untouched, then runs it against the real record and confirms the process exits and the record is removed. It also checks the stop token never appears in the log. Without the variable the test is skipped. Unit tests cover the authorization matrix (malformed Origin and Host, foreign Origin, rebinding Host, LAN sockets, wrong token, hosted 404) and four concurrent launches on one data directory.
+The packaged test launches the app with no Node on `PATH` and a temporary `PARTY_DATA_DIR`, waits for `/api/health` to report `host: "local"` with the installed game count and the recorded instance id, fetches the catalog, the page and a bundled Kart asset, launches again and confirms reuse, runs `Stop PartyPlay.command` against a record with a forged identity and confirms the host is untouched, then runs it against the real record and confirms the process exits and the record is removed. It also checks the stop token never appears in the log. Without the variable the test is skipped. Unit tests cover the authorization matrix (malformed Origin and Host, foreign Origin, rebinding Host, LAN sockets, wrong token, hosted 404) and four concurrent launches on one data directory.
 
 ## Limits of this slice
 
@@ -53,5 +60,5 @@ The packaged test launches the app with no Node on `PATH` and a temporary `PARTY
 - Not tested on a clean machine or with the internet disconnected. The design needs no internet, but that is an untested claim until Codex or the user runs it.
 - Phone URLs are plain HTTP on the LAN, as with `npm start`. Guest networks with client isolation, VPNs and firewalls can block joining. macOS may show a firewall prompt for `node` on first launch.
 - No update mechanism: replace the folder with a new package. Saves are unaffected.
-- The nine games are compiled in. Adding a game means a new package; remixes and installable releases are not part of this slice.
+- Games ship with the package. Replace the folder to install an updated catalog.
 - Browser QA of the local host UI (Connection help wording on host and phone, stop button) is owned by Codex and recorded separately.

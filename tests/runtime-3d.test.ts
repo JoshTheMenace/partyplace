@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { Sprite, SpriteMaterial } from 'three';
+import { scopedSprite } from '../packages/party-3d/src/index';
 import { FixedStepClock, ResourceScope, FrameMetrics, SnapshotBuffer, usesScene } from '../packages/party-runtime/src/index';
 import { HeldInputChannel } from '../packages/party-client/src/held-input';
 test('fixed steps are identical across irregular scheduling; deadlines survive bounded catch-up', () => {
@@ -20,6 +22,19 @@ test('held input sends changes at once within a minimum gap, keeps a stationary 
   channel.release(); assert.deepEqual(packets.at(-1), { kind: 'release', value: undefined }); const count = packets.length;
   channel.release(); channel.flush(5000); assert.equal(packets.length, count);
   channel.set({ x: 1 }, 5001); channel.release(false); channel.flush(6000); assert.equal(packets.length, count + 1);
+});
+test('sprite quads are shared within a scene and released without disturbing another scene', () => {
+  const a = new ResourceScope(), b = new ResourceScope(), material = new SpriteMaterial();
+  const first = scopedSprite(a, material), second = scopedSprite(b, material), global = new Sprite(material);
+  assert.equal(first.geometry, scopedSprite(a, material).geometry);
+  assert.notEqual(first.geometry, second.geometry);
+  assert.notEqual(first.geometry, global.geometry);
+  const disposed: string[] = [];
+  first.geometry.addEventListener('dispose', () => disposed.push('a'));
+  second.geometry.addEventListener('dispose', () => disposed.push('b'));
+  a.dispose(); assert.deepEqual(disposed, ['a']);
+  b.dispose(); assert.deepEqual(disposed, ['a', 'b']);
+  material.dispose();
 });
 test('resource scopes abort children, remove listeners, dispose once in reverse order and clean late resources', () => {
   const parent = new ResourceScope(), child = new ResourceScope(parent.signal), calls: number[] = [], events = new EventTarget();

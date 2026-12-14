@@ -13,7 +13,7 @@ import type { RecoverySlot, RecoveryStore } from './recovery-store';
 import { ActionWindow } from './action-window';
 // Type erasure is confined to registry dispatch; games remain strictly typed at their exports.
 export type RegisteredGame = { manifest: GameManifest; rules: GameRules<any, any, any, any, any, any>; actionLimits?: { perPlayer: number; maxBytes: number; history?: 'window' } };
-type Identity = { id: string; token: string; playerId: string | null; name: string; color: string; ready: boolean; lobbyChoice?: unknown; socket: WebSocket | null; seq: number; disconnectedAt: number | null };
+type Identity = { id: string; token: string; playerId: string | null; name: string; color: string; ready: boolean; xrDevice?: true; lobbyChoice?: unknown; socket: WebSocket | null; seq: number; disconnectedAt: number | null };
 type PublicFrame = { revision: number; phase: RoomPhase; time: number; view: unknown; encoded: ReturnType<SnapshotEncoder['encode']>; head: string; bodies: Map<string, string>; tail: string };
 type Round = { encoder: SnapshotEncoder; publicFrame: PublicFrame | null; id: string; worldId: string; game: RegisteredGame; state: any; players: string[]; inputs: Map<string, unknown>; inputAt: Map<string, number>; required: Set<string>; loaded: Set<string>; deadline: number; startAt: number | null; acks: Map<string, { payload: string; result: ActionResult }>; actionCounts: Map<string, number>; actionWindows: Map<string, ActionWindow>; clock: FixedStepClock | null; lastLegacyTick: number; lastLegacySchedule: number; lastSnapshot: number };
 /**
@@ -61,13 +61,16 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
   let lobbyId = randomUUID();
   let roomId = '', code = '', hostId = '', phase: RoomPhase = 'picker', revision = 0, selected: RegisteredGame | null = null, settings: unknown = {}, round: Round | null = null, notice: string | null = null;
   const players = () => [...identities.values()].filter(identity => identity.playerId !== null);
+  // A released headset keeps its room seat. Only a new headset claim or an accepted Ready brings it back into play.
+  const standby = (seat: Identity) => seat.xrDevice && !isHeadsetSeat(seat);
+  const entrants = () => players().filter(seat => !standby(seat));
   /** Who plays the next round. A room may hold more people than the game seats: then the Ready players play and the rest watch. */
-  const lineup = (game: RegisteredGame, current: Round | null = null) => { const all = players(); return all.length <= game.manifest.players.max ? all : all.filter(item => current ? current.players.includes(item.playerId!) : item.socket && item.ready); };
+  const lineup = (game: RegisteredGame, current: Round | null = null) => { const all = entrants(); return all.length <= game.manifest.players.max ? all : all.filter(item => current ? current.players.includes(item.playerId!) : item.socket && item.ready); };
   const roundFull = () => !!selected && players().length > selected.manifest.players.max && players().filter(item => item.ready).length >= selected.manifest.players.max;
   /** Screens that must finish loading before the common start: every display and the phones in the lineup. */
   const screens = (roster: Identity[]) => new Set([...identities.values()].filter(item => item.socket && (!item.playerId || roster.includes(item))).map(item => item.id));
   const freeColor = (self?: Identity) => COLORS.find(color => !players().some(player => player !== self && player.color === color)) ?? COLORS[0];
-  const view = (): RoomView => ({ id: roomId, code, revision, phase, hostId, hostConnected: !!identities.get(hostId)?.socket, players: players().map(identity => ({ id: identity.playerId!, name: identity.name, color: identity.color, connected: !!identity.socket, ready: identity.ready, ...(identity.lobbyChoice !== undefined && selected?.rules.parseLobbyChoice ? { lobbyChoice: identity.lobbyChoice } : {}) })), ...(selected?.rules.parseLobbyChoice ? { lobbyId } : {}), gameId: selected?.manifest.id ?? null, settings, roundId: round?.id ?? null, activePlayerIds: round?.players ?? [], startAt: round?.startAt ?? null, preparationDeadline: round?.deadline ?? null, notice, ...(selected?.actionLimits?.history === 'window' ? { actionWindow: selected.actionLimits.perPlayer } : {}) });
+  const view = (): RoomView => ({ id: roomId, code, revision, phase, hostId, hostConnected: !!identities.get(hostId)?.socket, players: players().map(identity => ({ id: identity.playerId!, name: identity.name, color: identity.color, connected: !!identity.socket, ready: identity.ready, ...(standby(identity) ? { standby: true as const } : {}), ...(identity.lobbyChoice !== undefined && selected?.rules.parseLobbyChoice ? { lobbyChoice: identity.lobbyChoice } : {}) })), ...(selected?.rules.parseLobbyChoice ? { lobbyId } : {}), gameId: selected?.manifest.id ?? null, settings, roundId: round?.id ?? null, activePlayerIds: round?.players ?? [], startAt: round?.startAt ?? null, preparationDeadline: round?.deadline ?? null, notice, ...(selected?.actionLimits?.history === 'window' ? { actionWindow: selected.actionLimits.perPlayer } : {}) });
   const checked = (value: unknown) => { assertSerializable(value); return JSON.stringify(value); };
   const wire = (type: string, data: Record<string, unknown> = {}) => checked({ v: CONTRACT_VERSION, type, ...data });
   function live(socket: WebSocket | null): socket is WebSocket {
@@ -243,7 +246,7 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
           case 'room.play': {
             requireHost(identity);
             if (phase !== 'lobby' || !selected?.manifest.supportsSolo || typeof message.play !== 'boolean') throw Error('Choose a solo-capable game before joining on this screen.');
-            if (message.play && !identity.playerId && players().length >= selected.manifest.players.max) throw Error('All player seats are occupied.');
+            if (message.play && !identity.playerId && (players().length >= MAX_ROOM_PLAYERS || entrants().length >= selected.manifest.players.max)) throw Error('All player seats are occupied.');
             identity.color = freeColor(identity);
             identity.playerId = message.play ? identity.id : null; identity.name = 'Host'; identity.ready = message.play && !selected.rules.parseLobbyChoice;
             broadcastRoom(); welcome(identity); break;
@@ -253,7 +256,10 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
             if (identity.ready) throw new Error('Tap Not ready before changing your choices.');
             if (Buffer.byteLength(JSON.stringify(message.payload ?? null)) > 2048) throw new Error('Lobby choice is too large.');
             const choice = selected.rules.parseLobbyChoice(message.payload, false); assertSerializable(choice);
-            if (selected.manifest.xrHeadset && isHeadsetSeat({ lobbyChoice: choice }) && players().some(p => p !== identity && isHeadsetSeat(p))) throw Error('Another device claimed the glasses. You can play on this phone.');
+            if (selected.manifest.xrHeadset && isHeadsetSeat({ lobbyChoice: choice })) {
+              if (players().some(p => p !== identity && isHeadsetSeat(p))) throw Error('Another device claimed the glasses. You can play on this phone.');
+              identity.xrDevice = true;
+            }
             if (Buffer.byteLength(JSON.stringify(choice)) > 2048) throw new Error('Lobby choice is too large.');
             identity.lobbyChoice = choice; broadcastRoom(); break;
           }
@@ -268,6 +274,7 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
                 throw Error('The phone seats are full. The last spot is for the glasses.');
               }
             }
+            if (message.ready && standby(identity)) delete identity.xrDevice;
             identity.ready = message.ready; broadcastRoom(); break;
           case 'game.select': {
             requireHost(identity); if (phase !== 'picker' && phase !== 'lobby' && phase !== 'results') throw new Error('End the current round before selecting a game.');
@@ -277,14 +284,14 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
             if (selected?.manifest.id !== game.manifest.id) for (const seat of identities.values()) delete seat.lobbyChoice;
             clearRound(); selected = game; settings = validated; phase = 'lobby'; notice = null;
             if (!game.manifest.supportsSolo) identity.playerId = null;
-            else if (message.play === true && players().length === 0) { identity.playerId = identity.id; identity.name = 'Host'; }
+            else if (message.play === true && players().length < MAX_ROOM_PLAYERS && entrants().length === 0) { identity.playerId = identity.id; identity.name = 'Host'; }
             if (identity.playerId) identity.ready = !game.rules.parseLobbyChoice;
             broadcastRoom(); welcome(identity); break;
           }
           case 'round.start': {
             requireHost(identity); if (!selected || phase !== 'lobby') throw new Error('Select a game and wait in the lobby first.');
             const roster = lineup(selected); const { min, max } = selected.manifest.players;
-            if (roster.length < min || roster.length > max) throw new Error(`This game needs ${min}–${max} ${roster.length < players().length ? 'Ready players' : 'players'}.`);
+            if (roster.length < min || roster.length > max) throw new Error(`This game needs ${min}–${max} ${roster.length < entrants().length ? 'Ready players' : 'players'}.`);
             // The host's screen is the shared display, so a seated host either plays or steps down to watch.
             if (identity.playerId && !roster.includes(identity)) throw new Error('Tap Ready, or choose Watch only, before starting a round without yourself.');
             if (roster.some(item => !item.socket || !item.ready)) throw new Error('Every player must be connected and Ready. Remove disconnected seats or wait for them.');

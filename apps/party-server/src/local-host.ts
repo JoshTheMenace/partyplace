@@ -4,7 +4,9 @@ import { createServer } from 'node:http';
 import { mkdirSync, openSync, closeSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, resolve } from 'node:path';
+import type { Server } from 'node:net';
 import { createPartyApp } from './app';
+import { localCertificate } from './tls';
 import { discoverPartyAddresses } from './network-address';
 
 /**
@@ -15,7 +17,7 @@ import { discoverPartyAddresses } from './network-address';
  */
 export type LocalHostEnv = Record<string, string | undefined>;
 export const DEFAULT_LOCAL_PORT = 4350;
-export type Instance = { pid: number; port: number; instanceId: string; stopToken: string; startedAt: string };
+export type Instance = { pid: number; port: number; securePort?: number; instanceId: string; stopToken: string; startedAt: string };
 export function resolveDataDir(env: LocalHostEnv, platform = process.platform, home = homedir()) {
   if (env.PARTY_DATA_DIR) return resolve(env.PARTY_DATA_DIR);
   if (platform === 'darwin') return resolve(home, 'Library/Application Support/PartyPlay');
@@ -68,28 +70,52 @@ export function openBrowser(url: string, platform = process.platform) {
 }
 const canBind = (port: number) => new Promise<boolean>(done => { const probe = createServer(); probe.once('error', () => done(false)); probe.listen(port, '0.0.0.0', () => probe.close(() => done(true))); });
 /** The preferred port may belong to another app or a hosted preview; step upward instead of failing. */
-export async function freePort(first: number, attempts = 20) { for (let port = first; port < first + attempts; port++) if (await canBind(port)) return port; throw new Error(`No free port between ${first} and ${first + attempts - 1}.`); }
+export async function freePort(first: number, attempts = 20) { for (let port = first; port <= Math.min(65535, first + attempts - 1); port++) if (await canBind(port)) return port; throw new Error(`No free port between ${first} and ${first + attempts - 1}.`); }
 export async function startLocalHost(env: LocalHostEnv = process.env, appRoot = resolve(dirname(process.argv[1] ?? '.'))) {
   const dataDir = resolveDataDir(env), paths = layout(dataDir);
   mkdirSync(paths.saves, { recursive: true, mode: 0o700 }); mkdirSync(paths.logs, { recursive: true });
   const open = env.PARTY_NO_OPEN !== '1';
   return withStartupLock(paths.lock, async () => {
-    const existing = await runningInstance(paths.instance);
-    if (existing) { console.log(`PartyPlay is already running: http://localhost:${existing.port}`); if (open) openBrowser(`http://localhost:${existing.port}`); return { reused: true, port: existing.port, instanceId: existing.instanceId, close: async () => {} }; }
+    const existing = await runningInstance(paths.instance), xr = env.PARTY_HTTPS === '1';
+    if (existing && xr && !existing.securePort) throw new Error('PartyPlay is already hosting without XR. Finish the current room, stop hosting and start PartyPlay XR again.');
+    if (existing) { console.log(`PartyPlay is already running: http://localhost:${existing.port}`); if (open) openBrowser(`http://localhost:${existing.port}`); return { reused: true, port: existing.port, securePort: existing.securePort, instanceId: existing.instanceId, close: async () => {} }; }
     const preferred = Number(env.PORT ?? DEFAULT_LOCAL_PORT);
     if (!Number.isInteger(preferred) || preferred < 1 || preferred > 65535) throw new Error('PORT must be between 1 and 65535.');
     const instanceId = randomUUID(), stopToken = randomBytes(24).toString('hex');
     let closing: Promise<void> | null = null;
     const port = await freePort(preferred);
-    const app = createPartyApp({ port, assetRoot: resolve(appRoot, 'client'), saveRoot: paths.saves, catalogPath: resolve(appRoot, 'catalog/sources.json'), local: { instanceId, stopToken, onStop: () => void stop() } });
-    await new Promise<void>((done, fail) => { app.server.once('error', fail); app.server.listen(port, '0.0.0.0', done); });
-    writeFileSync(paths.instance, JSON.stringify({ pid: process.pid, port, instanceId, stopToken, startedAt: new Date().toISOString() } satisfies Instance) + '\n', { mode: 0o600 });
-    async function stop() { if (closing) return closing; closing = app.close().finally(() => { if (readInstance(paths.instance)?.instanceId === instanceId) rmSync(paths.instance, { force: true }); console.log('PartyPlay stopped.'); }); return closing; }
-    process.once('SIGINT', () => void stop()); process.once('SIGTERM', () => void stop());
+    const securePort = !xr ? undefined : env.PARTY_HTTPS_PORT !== undefined ? Number(env.PARTY_HTTPS_PORT) : await freePort(port === 65535 ? DEFAULT_LOCAL_PORT : port + 1);
+    if (securePort !== undefined && (!Number.isInteger(securePort) || securePort < 1 || securePort > 65535 || securePort === port)) throw new Error('Choose a different port between 1 and 65535 for PARTY_HTTPS_PORT.');
+    const tls = xr ? localCertificate(env.PARTY_TLS_DIR ?? resolve(dataDir, 'tls')) : undefined;
+    const app = createPartyApp({ port, tls, assetRoot: resolve(appRoot, 'client'), saveRoot: paths.saves, catalogPath: resolve(appRoot, 'catalog/sources.json'), local: { instanceId, stopToken, onStop: () => void stop() } });
+    const listen = (server: Server, at: number) => new Promise<void>((done, fail) => {
+      server.once('error', fail);
+      server.listen(at, '0.0.0.0', () => { server.off('error', fail); done(); });
+    });
+    try {
+      await listen(app.server, port);
+      if (app.secureServer && securePort) await listen(app.secureServer, securePort);
+      writeFileSync(paths.instance, JSON.stringify({ pid: process.pid, port, securePort, instanceId, stopToken, startedAt: new Date().toISOString() } satisfies Instance) + '\n', { mode: 0o600 });
+    } catch (error) {
+      await app.close();
+      throw error;
+    }
+    const onSignal = () => void stop();
+    async function stop() {
+      if (closing) return closing;
+      process.off('SIGINT', onSignal); process.off('SIGTERM', onSignal);
+      closing = app.close().finally(() => {
+        if (readInstance(paths.instance)?.instanceId === instanceId) rmSync(paths.instance, { force: true });
+        console.log('PartyPlay stopped.');
+      });
+      return closing;
+    }
+    process.once('SIGINT', onSignal); process.once('SIGTERM', onSignal);
     console.log(`PartyPlay local host ${new Date().toISOString()}\nShared display: http://localhost:${port}\nSaves: ${paths.saves}`);
     for (const url of discoverPartyAddresses(port).urls) console.log(`Phones on the same Wi-Fi: ${url}`);
+    if (securePort) for (const url of discoverPartyAddresses(securePort).urls) console.log(`XR glasses: ${url.replace(/^http:/, 'https:')}`);
     if (open) openBrowser(`http://localhost:${port}`);
-    return { reused: false, port, instanceId, close: stop };
+    return { reused: false, port, securePort, instanceId, close: stop };
   });
 }
 const entry = process.argv[1] ?? '';

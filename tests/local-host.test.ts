@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { allowsLocalStop, authorizesLocalStop, createPartyApp } from '../apps/party-server/src/app';
+import { games } from '../apps/party-server/src/registry';
 import { freePort, layout, readInstance, resolveDataDir, runningInstance, startLocalHost, stopInstance, withStartupLock } from '../apps/party-server/src/local-host';
 const delay = (ms: number) => new Promise(done => setTimeout(done, ms));
 const temp = () => mkdtemp(join(tmpdir(), 'party-local-'));
@@ -78,6 +79,7 @@ test('startLocalHost records a random identity, reuses only a verified instance,
     assert.equal(record.pid, process.pid); assert.equal(record.port, port); assert.equal(record.instanceId, first.instanceId);
     assert.match(record.stopToken, /^[0-9a-f]{48}$/); assert.equal((await stat(paths.instance)).mode & 0o777, 0o600);
     assert.equal((await stat(paths.saves)).isDirectory(), true); assert.equal(existsSync(paths.lock), false, 'startup lock released');
+    await assert.rejects(startLocalHost({ ...env, PARTY_HTTPS: '1' }, appRoot), /already hosting without XR/);
     const second = await startLocalHost(env, appRoot);
     assert.equal(second.reused, true); assert.equal(second.instanceId, first.instanceId);
     // A record pointing at a live port but with a different identity is never trusted or stopped.
@@ -125,9 +127,11 @@ test('packaged app launches from its bundled runtime, serves games and catalog, 
   try {
     let health: { ok?: boolean; host?: string; games?: string[]; instanceId?: string } | null = null;
     for (let attempt = 0; attempt < 80 && !health; attempt++) { await delay(250); health = await fetch(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(500) }).then(r => r.json() as Promise<typeof health>).catch(() => null); }
-    assert.ok(health?.ok, 'packaged host answered health'); assert.equal(health!.host, 'local'); assert.equal(health!.games!.length, 13, 'thirteen bundled games');
-    const catalog = await (await fetch(`http://127.0.0.1:${port}/api/catalog`)).json() as { sources: { games: unknown[] }[] };
-    assert.ok(catalog.sources.length >= 1 && catalog.sources[0].games.length >= 9, 'catalog served from the app folder');
+    assert.ok(health?.ok, 'packaged host answered health'); assert.equal(health!.host, 'local');
+    assert.deepEqual(health!.games!.slice().sort(), games.map(g => g.manifest.id).sort(), 'all registered games are bundled');
+    const catalog = await (await fetch(`http://127.0.0.1:${port}/api/catalog`)).json() as { sources: { games: { id: string }[] }[] };
+    const listed = new Set(catalog.sources.flatMap(source => source.games.map(g => g.id)));
+    for (const id of health!.games!) assert(listed.has(id), `catalog includes ${id}`);
     const index = await fetch(`http://127.0.0.1:${port}/`); assert.equal(index.status, 200); assert.match(await index.text(), /<div id="root">/);
     assert.equal((await fetch(`http://127.0.0.1:${port}/games/kart-party/music/rainbow-lap-rush.mp3`, { method: 'HEAD' })).status, 200, 'bundled game asset');
     const paths = layout(join(dir, 'data'));

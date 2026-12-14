@@ -282,3 +282,6 @@
   .kp-shell-phone[data-xr] .kp-seat-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .kp-shell-phone[data-xr] .kp-session-pill b, .kp-shell-phone[data-xr] .kp-header .kp-btn { flex: none; }
 }
+
+.kp-join-rail .kp-standin-link { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; min-height: 44px; margin-top: .75rem; }
+.kp-join-rail .kp-standin-link:focus-visible { outline: 3px solid white; outline-offset: 4px; }

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { X509Certificate } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { resolve } from 'node:path';
 
@@ -23,7 +23,15 @@ export function localCertificate(directory: string, names = tlsNames(), now = Da
     } catch { /* Unreadable certificate: replace it. */ }
   }
   mkdirSync(directory, { recursive: true });
-  try { execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-keyout', keyPath, '-out', certPath, '-days', '365', '-subj', '/CN=PartyPlay local', '-addext', `subjectAltName=${names.join(',')}`], { stdio: 'ignore' }); }
-  catch { throw new Error('HTTPS needs the openssl command to make a local certificate. Install openssl, or put key.pem and cert.pem in ' + directory + '.'); }
+  // An explicit request file works with system openssl builds that have no -addext.
+  // Leave the previous pair in place if issuance fails.
+  const work = mkdtempSync(resolve(directory, 'request-')), config = resolve(work, 'local.cnf');
+  const key = resolve(work, 'key.pem'), cert = resolve(work, 'cert.pem');
+  try {
+    writeFileSync(config, ['[req]', 'distinguished_name=dn', 'x509_extensions=ext', '[dn]', '[ext]', 'subjectAltName=' + names.join(','), ''].join('\n'));
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '365', '-subj', '/CN=PartyPlay local', '-config', config], { stdio: 'ignore' });
+    renameSync(key, keyPath); renameSync(cert, certPath);
+  } catch { throw new Error('HTTPS needs openssl and a writable folder to make a local certificate. Install openssl, or put key.pem and cert.pem in ' + directory + '.'); }
+  finally { rmSync(work, { recursive: true, force: true }); }
   return read(true);
 }

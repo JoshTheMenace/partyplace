@@ -1,3 +1,4 @@
+import { writeLaunchers } from './local-host-launchers.mjs';
 import { buildCollection } from './build-collection.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -6,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Packages the local host for the Mac that runs this script: prebuilt client, nine games, catalog,
+ * Packages the local host for the Mac that runs this script: prebuilt client, games, catalog,
  * bundled Node runtime, licenses, launcher and stop script. Output is immutable per run name under output/local-host/.
  */
 const repo = fileURLToPath(new URL('..', import.meta.url)); process.chdir(repo);
@@ -55,7 +56,7 @@ function collect(pkg) {
 }
 for (const dependency of Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies)) collect(dependency);
 writeFileSync(resolve(licenses, 'THIRD-PARTY-LICENSES.txt'), `Third-party packages bundled into PartyPlay Local Host (browser client and server).\nDeclared licenses and full texts follow. Fonts: see client/fonts/*-OFL.txt (SIL Open Font License 1.1).\n\n${parts.join('\n')}`);
-writeFileSync(resolve(licenses, 'NOTICE.txt'), `PartyPlay Local Host\n\nThis folder contains the PartyPlay application, its nine bundled games, the curated catalog, and a copy of the Node.js runtime used to run it on this computer.\n\n- Node.js runtime: Node.js-v${nodeVersion}-LICENSE.txt (covers Node.js and the components it bundles).\n- Bundled JavaScript packages: THIRD-PARTY-LICENSES.txt.\n- Fonts (Lilita One, Nunito): SIL Open Font License 1.1, texts in app/client/fonts and app/client/games/kart-party/fonts.\n- Kart Party music (app/client/games/kart-party/music): recordings supplied by the PartyPlay project owner. No third-party license applies and separate redistribution terms have not been recorded; they are included for use with this application only.\n- PartyPlay application and game code: no open-source license has been declared. All rights reserved by the project owner.\n`);
+writeFileSync(resolve(licenses, 'NOTICE.txt'), `PartyPlay Local Host\n\nThis folder contains the PartyPlay application, its bundled games, the curated catalog, and a copy of the Node.js runtime used to run it on this computer.\n\n- Node.js runtime: Node.js-v${nodeVersion}-LICENSE.txt (covers Node.js and the components it bundles).\n- Bundled JavaScript packages: THIRD-PARTY-LICENSES.txt.\n- Fonts (Lilita One, Nunito): SIL Open Font License 1.1, texts in app/client/fonts and app/client/games/kart-party/fonts.\n- Kart Party music (app/client/games/kart-party/music): recordings supplied by the PartyPlay project owner. No third-party license applies and separate redistribution terms have not been recorded; they are included for use with this application only.\n- PartyPlay application and game code: no open-source license has been declared. All rights reserved by the project owner.\n`);
 
 console.log('Writing launcher…');
 writeFileSync(resolve(contents, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
@@ -73,21 +74,7 @@ writeFileSync(resolve(contents, 'Info.plist'), `<?xml version="1.0" encoding="UT
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 `);
-writeFileSync(resolve(macos, 'PartyPlay'), `#!/bin/zsh
-# PartyPlay local host launcher. Uses the bundled runtime only; nothing else needs to be installed.
-HERE="\${0:A:h}"
-DATA="\${PARTY_DATA_DIR:-$HOME/Library/Application Support/PartyPlay}"
-mkdir -p "$DATA/logs" || { /usr/bin/osascript -e 'display alert "PartyPlay could not start" message "The PartyPlay data folder could not be created in Application Support." as critical'; exit 1; }
-export PARTY_DATA_DIR="$DATA"
-exec "$HERE/../Resources/node" "$HERE/../Resources/app/local-host.mjs" >> "$DATA/logs/local-host.log" 2>&1
-`, { mode: 0o755 });
-writeFileSync(resolve(folder, 'Stop PartyPlay.command'), `#!/bin/zsh
-# Stops the PartyPlay local host started from PartyPlay.app through its verified stop handshake.
-# It never signals a process id: the host must answer with the recorded instance identity and accept its stop token.
-HERE="\${0:A:h}"
-export PARTY_DATA_DIR="\${PARTY_DATA_DIR:-$HOME/Library/Application Support/PartyPlay}"
-exec "$HERE/PartyPlay.app/Contents/Resources/node" "$HERE/PartyPlay.app/Contents/Resources/app/local-host.mjs" --stop
-`, { mode: 0o755 });
+writeLaunchers(folder);
 writeFileSync(resolve(folder, 'README.txt'), `PartyPlay Local Host (macOS ${arch}, requires macOS 13.5 or later)
 
 1. Double-click PartyPlay.app. Your browser opens the shared display at http://localhost:4350
@@ -96,6 +83,14 @@ writeFileSync(resolve(folder, 'README.txt'), `PartyPlay Local Host (macOS ${arch
 3. Opening PartyPlay.app again while it is running only reopens the browser; it never starts a second copy.
 4. To stop: Connection help in the browser on this Mac → "Stop hosting on this computer", or double-click
    "Stop PartyPlay.command". Stopping ends the room for everyone connected.
+
+Playing with XR glasses
+Before you open a room, double-click "Start PartyPlay XR.command". Leave that window open.
+If PartyPlay is already hosting a regular room, finish the game and stop hosting first.
+Open the lobby's HTTPS link in a WebXR browser on the glasses. You need OpenSSL or an existing
+certificate in ~/Library/Application Support/PartyPlay/tls/. The glasses must trust the local
+certificate. The TV and phones still use the ordinary link. Choose the glasses seat,
+then start the game on the TV. The stand-in option works with the regular launcher too.
 
 Game saves and logs live in ~/Library/Application Support/PartyPlay (world-saves/, logs/local-host.log).
 They stay there if you delete or replace this folder.

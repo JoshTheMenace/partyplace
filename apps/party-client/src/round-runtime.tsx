@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArcadeButton, Countdown, Panel, RotatePrompt, StatusNotice, usePhoneOrientation } from '../../../packages/party-ui/src/index';
+import { isStandInSeat } from '../../../packages/party-xr/src/seats';
 import { usesScene } from '../../../packages/party-runtime/src/scene-policy';
 import { ResourceScope } from '../../../packages/party-runtime/src/resources';
 import type { GameManifest } from '../../../packages/party-contract/src/index';
@@ -43,7 +44,7 @@ export function RoundRuntime({ module, room, snapshot, playerId, isHost, connect
   return <><div className={landscapePhone && !results ? 'kp-landscape-controller' : undefined} inert={blocked}>
     {hasScene ? <div className={`kp-scene-stage kp-scene-stage-${role}`} data-view-role={role}>
       {current && module.SceneView && <div className="kp-scene-surface"><module.SceneView key={current.roundId + String(current.scope.signal.aborted)} roundId={current.roundId} phase={room.phase as 'preparing' | 'playing'} players={room.players.filter(p => room.activePlayerIds.includes(p.id))} settings={room.settings} playerId={playerId} viewRole={role} isHost={isHost} connected={connected} privateView={validSnapshot?.privateView ?? null} setInput={setInput} releaseInput={session.releaseInput} sendAction={sendAction} publicView={validSnapshot?.publicView ?? null} snapshotTime={validSnapshot?.serverTime ?? null} signal={current.scope.signal} serverNowMs={session.serverNowMs} onReady={sceneReady} onError={sceneError}/></div>}
-      <div className="kp-scene-overlay">{room.phase === 'preparing' ? <StatusNotice>{current?.ready ? 'Scene ready. Waiting for the other screens…' : 'Loading the scene and warming up graphics…'}{room.startAt && <Countdown deadline={room.startAt} serverNowMs={session.serverNowMs}/>}</StatusNotice> : view}</div>
+      <div className="kp-scene-overlay">{room.phase === 'preparing' ? <StatusNotice>{current?.ready ? 'Scene ready. Waiting for the other screens…' : 'Loading the scene and warming up graphics…'}{current?.ready && !room.startAt && game.xrHeadset && room.players.some(isStandInSeat) && ' On one computer, keep the TV and stand-in visible in separate windows.'}{room.startAt && <Countdown deadline={room.startAt} serverNowMs={session.serverNowMs}/>}</StatusNotice> : view}</div>
     </div> : <>
       {room.phase === 'preparing' && <Panel className="kp-preparing"><h1>{room.startAt ? 'Here we go.' : 'Everyone getting ready…'}</h1>{room.startAt && <Countdown deadline={room.startAt} serverNowMs={session.serverNowMs}/>}<module.InstructionsView role={role}/></Panel>}
       {view && <fieldset disabled={!connected} className="kp-game-viewport">{view}</fieldset>}
