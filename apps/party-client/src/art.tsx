@@ -19,12 +19,16 @@ export const gameLooks: Record<string, { tone: 'sun' | 'coral' | 'sky' | 'lime' 
   'somethings-off': { tone: 'grape', verb: 'Memorise it. Lights out. What changed?' },
   'bad-advice': { tone: 'sun', verb: 'Everyone shouts. Somebody is lying.' },
 };
+const xrCovers = new Map([
+  ['wall-gremlins', 'poster'], ['duck-duck-splat', 'poster'], ['thin-air', 'poster'],
+  ['teapot-tiptoe', 'cover'], ['tiny-town-tantrum', 'cover'], ['somethings-off', 'cover'], ['bad-advice', 'cover'],
+]);
+export const xrCover = (id: string) => xrCovers.has(id) ? `/games/${id}/${xrCovers.get(id)}.webp` : undefined;
 export function GameArt({ id, className = '' }: { id: string; className?: string }) {
   if (id === 'inkwave') return <img src="/games/inkwave/assets/stages/tidewater-day.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
   if (id === 'night-job') return <img src="/games/night-job/cover.png" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
-  if (id === 'teapot-tiptoe') return <img src="/games/teapot-tiptoe/cover.png" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
-  if (id === 'thin-air') return <img src="/games/thin-air/cover.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
-  if (id === 'wall-gremlins') return <img src="/games/wall-gremlins/cover.webp" alt="" className={`kp-game-art kp-catalog-cover ${className}`}/>;
+  const poster = xrCover(id);
+  if (poster) return <img src={poster} alt="" className={`kp-game-art kp-catalog-cover kp-xr-cover ${className}`} decoding="async"/>;
   if (id === 'sky-clash') return <SkyClashArt className={`kp-game-art ${className}`}/>;
   if (id === 'starship-scramble') return <StarshipArt className={className}/>;
   const tone = gameLooks[id]?.tone ?? 'sun';
@@ -47,19 +51,6 @@ export function GameArt({ id, className = '' }: { id: string; className?: string
         <path d="M226 58q0-18 12-18t12 18Zm32 0q0-18 12-18t12 18Z" fill="var(--kp-sky)"/><circle cx="238" cy="30" r="8" fill="var(--kp-sky)"/><circle cx="270" cy="30" r="8" fill="var(--kp-sky)"/><circle cx="238" cy="76" r="8" fill="var(--kp-coral)"/><path d="M226 104q0-18 12-18t12 18Z" fill="var(--kp-coral)"/>
         <path d="M22 52h82a8 8 0 0 1 8 8v32H14V60a8 8 0 0 1 8-8Z" fill="var(--kp-coral)"/><path d="M26 61h18v14H26Zm28 0h18v14H54Zm28 0h18v14H82Z" fill="var(--kp-cream)"/><path d="M64 52 48 30" fill="none"/><circle cx="34" cy="97" r="8" fill="var(--kp-ink)"/><circle cx="92" cy="97" r="8" fill="var(--kp-ink)"/>
         <path d="M146 126h26" fill="none"/><path d="m159 124 12-36" fill="none" strokeWidth="6"/><circle cx="172" cy="84" r="8" fill="var(--kp-sun)"/></>}
-      {id === 'tiny-town-tantrum' && <><path d="M40 112h220" fill="none" strokeWidth="7"/><path d="M58 112V84h30v28Zm38 0V70l16-12 16 12v42Z" fill="var(--kp-sky)"/><path d="M196 112V78h26v34Z" fill="var(--kp-lime)"/><path d="M226 112V92h22v20Z" fill="var(--kp-coral)"/>
-        <path d="M134 98h36a6 6 0 0 1 6 6v6h-48v-6a6 6 0 0 1 6-6Z" fill="var(--kp-coral)"/><circle cx="140" cy="111" r="5" fill="var(--kp-ink)"/><circle cx="164" cy="111" r="5" fill="var(--kp-ink)"/>
-        <path d="M112 8h76l4 30q14-12 22-4t-12 30q-10 12-28 12h-40q-22 0-26-22Z" fill="var(--kp-cream)"/><path d="M132 10v24m18-24v26m18-26v24" fill="none"/><path d="m92 88-12-8m128 6 12-8M150 90V82" fill="none" stroke="var(--kp-sun)"/></>}
-      {id === 'somethings-off' && <><path d="M40 16h220v100H40ZM40 66h220" fill="none" strokeWidth="7"/>
-        <path d="M66 36h28l-4 26H70Zm140 0h28l-4 26h-20Z" fill="var(--kp-cream)"/><path d="M136 62h28l-4-26h-20Z" fill="var(--kp-coral)"/><path d="M150 28v-8m-18 12-6-6m42 6 6-6" fill="none" stroke="var(--kp-sun)"/>
-        <circle cx="80" cy="98" r="14" fill="var(--kp-sky)"/><path d="m150 82 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="var(--kp-sun)"/><circle cx="220" cy="98" r="14" fill="var(--kp-lime)"/><circle cx="214" cy="95" r="5" fill="var(--kp-cream)"/><circle cx="226" cy="95" r="5" fill="var(--kp-cream)"/></>}
-      {id === 'bad-advice' && <><path d="M52 112h196v-14H52Z" fill="var(--kp-cream)"/><path d="M96 98 84 50m66 48V44m54 54 22-42" fill="none" strokeWidth="7"/>
-        <circle cx="83" cy="44" r="13" fill="var(--kp-sky)"/><circle cx="150" cy="36" r="13" fill="var(--kp-sun)"/><circle cx="229" cy="50" r="13" fill="var(--kp-coral)"/>
-        <path d="M172 6h62a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8h-26l-12 10 2-10h-26a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8Z" fill="var(--kp-cream)"/><path d="M182 20h14m10 0h22" fill="none"/>
-        <path d="m36 30 12 6m-14 12 14-2M270 84l-12 4m14 10-14-2" fill="none" stroke="var(--kp-sun)"/></>}
-      {id === 'duck-duck-splat' && <><rect x="62" y="52" width="38" height="26" rx="10" fill="var(--kp-sky)"/><rect x="110" y="52" width="38" height="26" rx="10" fill="var(--kp-sky)"/><path d="M100 62h10M62 62 48 54" fill="none"/>
-        <path d="M131 36q9 10 21 3-1 13 12 15-10 8-3 19-13-1-15 12-8-10-19-3 1-13-12-15 10-8 3-19 13 1 13-12Z" fill="var(--kp-cream)"/><path d="M127 86v12m12-10v6" fill="none" stroke="var(--kp-cream)"/>
-        <path d="M186 84q2-34 34-34t34 34Z" fill="var(--kp-cream)"/><path d="M178 84h84l-8 14h-68Z" fill="var(--kp-sun)"/><circle cx="220" cy="46" r="8" fill="var(--kp-coral)"/><path d="M270 52h18m-14 16h20m-24 16h16" fill="none" stroke="var(--kp-sun)"/></>}
       {id === 'kitchen-rush' && <><path d="M86 65h115l-8 43H94Z" fill="var(--kp-coral)"/><ellipse cx="143" cy="65" rx="57" ry="12" fill="var(--kp-cream)"/><path d="m87 74-19-4m132 4 20-4M113 107h58" fill="none"/><path d="M127 34v-9c-19 1-19-22-3-22 7-16 31-14 38 0 22-3 25 21 6 23v13Z" fill="var(--kp-cream)"/><path d="m127 31 41 4m-53 14 7 6m42-8-6 8m-20-9 3 9" fill="none"/><path d="m107 120 8-8 9 8m26 0 8-8 9 8" fill="none" stroke="var(--kp-sun)"/><path d="m225 30-15 24m4-30 20 12" fill="none" stroke="var(--kp-lime)"/></>}
     </g>
   </svg>;

@@ -16,10 +16,14 @@ export type PartyAppOptions = {
   tls?: { key: string; cert: string };
   /** Test clock for every room (scripted demos step time); production uses the wall clock. */
   now?: () => number;
+  /** In stepped demos, pace snapshots and heartbeats on the same virtual clock as simulation. */
+  stepped?: boolean;
+  /** Reproducible deals in scripted rooms only. */
+  qaSeed?: number;
   /** Present only in the packaged local host: enables the loopback-only stop endpoint and labels responses. */
   local?: { instanceId: string; stopToken: string; onStop(): void };
 };
-const mime: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
+const mime: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 /** Only the display running on the hosting computer may stop a local host; phones on the LAN cannot. */
 export const allowsLocalStop = (remoteAddress: string | undefined) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(remoteAddress ?? '');
 const loopbackName = (hostname: string) => ['localhost', '127.0.0.1', '[::1]'].includes(hostname.toLowerCase());
@@ -79,7 +83,7 @@ export function createPartyApp(options: PartyAppOptions) {
     void serveStaticFile(request, response, file, mime[extname(file)] ?? 'application/octet-stream').catch(() => { if (!response.headersSent) response.writeHead(500); response.end(); });
   };
   const server = createServer(handle), secureServer = options.tls ? createSecureServer(options.tls, handle) : null;
-  const party = createRoomHub(server, games, { saveRoot: options.saveRoot, roomOptions: { ...(options.qa ? { seed: () => 20260908 } : {}), ...(options.now ? { now: options.now } : {}) } });
+  const party = createRoomHub(server, games, { saveRoot: options.saveRoot, roomOptions: { ...(options.qa ? { seed: () => options.qaSeed ?? 20260908 } : {}), ...(options.now ? { now: options.now, stepped: options.stepped } : {}) } });
   server.on('upgrade', (request, socket) => { if (!['/ws'].includes(request.url?.split('?')[0] ?? '')) socket.destroy(); });
   // One hub serves both listeners, so a headset on https and phones on http share a room.
   secureServer?.on('upgrade', (request, socket, head) => { server.emit('upgrade', request, socket, head); });

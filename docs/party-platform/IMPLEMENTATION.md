@@ -70,9 +70,14 @@ Optional `GameRules.parseLobbyChoice(raw, ready)` validates a public per-seat dr
 
 Optional `GameClientModule.LobbyView` receives the roster, settings and shell-owned choice/ready callbacks, replacing the standard controller Ready screen. Host Start/Settings and room authority stay in the shell. `immersivePhone` opts into a gesture-driven Full screen/Screen tips button and visual-viewport CSS variables; Sky Clash scopes its compact controls to that flag’s shell class. Unsupported fullscreen APIs keep a usable controller. The site ships a web app manifest (`display: standalone`) and Apple touch icon, so iPhone players, whose Safari has no element fullscreen, get Home Screen steps with the room code from Screen tips; the button hides when already running from the Home Screen.
 
-## XR glasses (2026-12-01)
+## XR glasses
 
-One device in a room can be a pair of XR glasses running the web client; see [XR.md](XR.md) and `packages/party-xr/README.md`. The platform side is small: `GameClientModule.sceneSeat(seat)` is a per-seat alternative to `sceneRoles` (the display and one headset seat mount `SceneView`, phones keep a 2D controller); `PartySession.immersive`, set by the shell from a `party-immersive` window event, keeps held input flowing while an immersive session presents and `mountThreeScene` keeps drawing; `PARTY_HTTPS=1` (or `--https` on `npm start` and `serve:isolated`) adds an https listener on `PORT + 1` for the same rooms with a self-signed certificate from `PARTY_TLS_DIR`, and `/api/addresses` reports it as `secureUrls` and `securePort`; `PartyAppOptions.now` gives every room a test clock. The headset is a player seat because only seats send held input, but it is a device: XR games list people (the phone seats) in their outcome. Wall Gremlins and the QA-only XR Lab are the first users; Teapot Tiptoe, Duck Duck Splat and Thin Air are built on the same package.
+Seven games use [the XR package](../../packages/party-xr/README.md). [XR glasses](XR.md) explains setup, roles, capacities and testing. XR Lab is a separate QA fixture.
+
+- A game sets `xrHeadset: true`, parses lobby choices and validates the headset seat at start. The server prevents a second claim and reserves one Ready slot for the headset. The glasses send held input as a device seat. The people and scores belong to the phone players, or to the wearer in a game without phones.
+- `GameClientModule.sceneSeat(seat)` selects which screens mount the shared 3D view. Phones can also mount a local camera for driving, hiding or replay. A `party-immersive` event updates `PartySession.immersive` so immersive input keeps flowing while the 2D document is hidden. Losing the session releases held input.
+- `PARTY_HTTPS=1` or `--https` on `npm start` or `serve:isolated` adds a secure listener on `PORT + 1` for the same rooms. The local certificate lives in `PARTY_TLS_DIR`. The client reads `secureUrls` and `securePort` from `/api/addresses`.
+- QA recorders pass `PartyAppOptions.now` and `stepped` to keep simulation, clock replies, snapshots and heartbeats on the scenario clock. The ordinary host uses real time.
 
 ## Big rooms (2026-11-21)
 

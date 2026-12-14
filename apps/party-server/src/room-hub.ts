@@ -63,7 +63,7 @@ export function createRoomHub(server: Server, games: RegisteredGame[], options: 
         if (!message || typeof message !== 'object' || Array.isArray(message)) throw Error('Expected a message.');
         type = message.type;
         if (message.v !== CONTRACT_VERSION) throw Error('Refresh this browser to use the current collection.');
-        if (type === 'clock.ping' && Number.isFinite(message.clientTime)) { send('clock.pong', { clientTime: message.clientTime, serverTime: Date.now() }); return; }
+        if (type === 'clock.ping' && Number.isFinite(message.clientTime)) { send('clock.pong', { clientTime: message.clientTime, serverTime: (options.roomOptions?.now ?? Date.now)() }); return; }
         let room: Room | undefined;
         if (type === 'room.create') {
           sweep();

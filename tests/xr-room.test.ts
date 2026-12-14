@@ -106,3 +106,49 @@ test('XR room: a headset seat and phones play turns through the real room server
     assert.deepEqual(again.players.find((player: any) => player.id === glasses.id).lobbyChoice, { xr: 'headset', standIn: true }); assert.equal(again.players.length, 3);
   } finally { for (const peer of peers) peer.socket.terminate(); await room.close(); await new Promise<void>(resolve => server.close(() => resolve())); }
 });
+
+test('XR lobby reserves one seat for the glasses and settles competing claims before the round', async () => {
+  const game = games.find(item => item.manifest.id === 'wall-gremlins')!;
+  const server = createServer(), room = createRoomServer(server, [{ ...game, manifest: { ...game.manifest, players: { min: 1, max: 3 } } }]);
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address(); assert(address && typeof address !== 'string');
+  const peers: Peer[] = [];
+  const connect = async () => {
+    const peer = new Peer(new WebSocket(`ws://127.0.0.1:${address.port}/ws`));
+    peers.push(peer);
+    await new Promise<void>(resolve => peer.socket.once('open', resolve));
+    return peer;
+  };
+  try {
+    const tv = await connect(); tv.send('room.create');
+    const { code } = (await tv.take('room.welcome')).room;
+    tv.send('game.select', { gameId: game.manifest.id, settings: {} });
+    const { lobbyId } = (await tv.take('room.state', p => p.room.phase === 'lobby')).room;
+    const join = async (name: string) => {
+      const peer = await connect();
+      peer.send('room.join', { name, code });
+      await peer.take('room.welcome');
+      return peer;
+    };
+    const a = await join('Ava'), b = await join('Bee'), spare = await join('Dee');
+    for (const phone of [a, b]) phone.send('room.ready', { ready: true, lobbyId });
+    await tv.take('room.state', p => p.room.players.filter((seat: any) => seat.ready).length === 2);
+    spare.send('room.ready', { ready: true, lobbyId });
+    assert.match((await spare.take('error')).reason, /last spot is for the glasses/);
+    const glasses = await join('Glasses');
+    const claim = { lobbyId, payload: { xr: 'headset', standIn: true } };
+    glasses.send('lobby.choice', claim);
+    await tv.take('room.state', p => p.room.players.some((seat: any) => seat.lobbyChoice?.xr === 'headset'));
+    spare.send('lobby.choice', claim);
+    assert.match((await spare.take('error')).reason, /Another device claimed/);
+    glasses.send('room.ready', { ready: true, lobbyId });
+    const lineup = (await tv.take('room.state', p => p.room.players.filter((seat: any) => seat.ready).length === 3)).room.players;
+    assert.deepEqual(lineup.filter((seat: any) => seat.ready).map((seat: any) => seat.name).sort(), ['Ava', 'Bee', 'Glasses']);
+    tv.send('round.start');
+    await tv.take('round.prepare');
+  } finally {
+    for (const peer of peers) peer.socket.terminate();
+    await room.close();
+    await new Promise<void>(resolve => server.close(() => resolve()));
+  }
+});

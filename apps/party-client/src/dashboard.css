@@ -262,3 +262,23 @@
 .kp-local-host>.kp-eyebrow{margin:0;color:var(--kp-lime)}
 .kp-local-host>p{margin:0;font-size:.9rem;line-height:1.5}
 .kp-local-host .kp-btn{justify-self:start;margin:.2rem 0 0}
+
+/* The XR illustrations are full-bleed compositions with the action across the center. */
+.kp-library-card-art:has(> .kp-xr-cover) { padding: 0; }
+.kp-library-card-art .kp-xr-cover { border-radius: 0; }
+@media (min-width: 651px) {
+  .kp-library-card-art:has(> .kp-xr-cover) { height: auto; aspect-ratio: 16/9; }
+  .kp-library-card-art:has(> .kp-xr-cover) + .kp-library-card-body { padding-top: .8rem; }
+}
+@media (max-width: 650px) {
+  .kp-library-card:not(.kp-library-card-compact) .kp-library-card-art .kp-xr-cover { width: 100%; aspect-ratio: 1; }
+}
+
+/* A full-width nickname must leave room for both the code and Settings. */
+@media (max-width: 900px), (max-height: 500px) {
+  .kp-shell-phone[data-xr] .kp-header-brand { display: none; }
+  .kp-shell-phone[data-xr] .kp-header-actions { width: 100%; min-width: 0; flex-wrap: nowrap; justify-content: space-between; }
+  .kp-shell-phone[data-xr] .kp-session-pill { min-width: 0; }
+  .kp-shell-phone[data-xr] .kp-seat-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .kp-shell-phone[data-xr] .kp-session-pill b, .kp-shell-phone[data-xr] .kp-header .kp-btn { flex: none; }
+}

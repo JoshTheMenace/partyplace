@@ -1,57 +1,58 @@
 # XR glasses in PartyPlay
 
-Added 2026-12. A new kind of game for the collection: one person wears XR glasses, everyone else plays on a phone, and the TV mirrors what the wearer sees. This page is the walkthrough for trying one and the map of what was added to the platform. Building one is covered by [the party-xr README](../../packages/party-xr/README.md).
+One headset, one TV and a phone for each player. The TV can be a laptop. It draws the action from the headset’s poses, with a second view in some games. The headset sends no camera feed. Secret cards, phone votes and hiding places stay on the screens that need them.
 
-The first prototype is **Wall Gremlins** (`packages/games/wall-gremlins`): the wearer explores a crooked old house in VR, hunting three cogs to open its Great Door, while the room plays gremlins in its walls: setting traps and jump scares and moving the house about from phones.
+## Choose a game
 
-## What you need to know first
+In **Discover**, select **XR glasses**, open a game, choose **Add to library**, then **Play on this screen**. Open **Settings → Game rules** in the lobby to choose a shorter match or change the rules. You can try any of these games with just the display and a headset or stand-in.
 
-- **The glasses run the same web page as a phone.** Chrome on Android XR supports WebXR, so there is no app to install. The glasses join the room with the room code, like any device.
-- **WebXR only works on https** (or on `localhost`). The party server speaks plain http by default, so it has an opt-in https listener next to it. Phones and the TV can stay on http; it is the same room.
-- **The TV receives no video.** The glasses send where the wearer's head and hands are, about 40 times a second, and the TV draws the same scene from that. It runs about a fifth of a second behind.
-- **Nothing here has been on real glasses yet.** Everything was built and checked with a stand-in headset (an ordinary browser window playing the wearer's seat) and an emulated XR device. The last section lists what that leaves unproven.
+| Game | First turn in the glasses | What to do on a phone | Phone seats |
+| --- | --- | --- | ---: |
+| [Thin Air](../../packages/games/thin-air/README.md) | Draw a secret word in glowing 3D ink. | Turn the sketch, guess the word, then replay or save the drawing. | 63 |
+| [Wall Gremlins](../../packages/games/wall-gremlins/README.md) | Find three cogs and escape a moving house. | Scurry between vents, jam the house and guide your pack. | 63 |
+| [Something’s Off](../../packages/games/somethings-off/README.md) | Study the shelves and catch the changes after lights out. | Secretly change an exhibit, set a decoy and predict the result. | 63 |
+| [Bad Advice](../../packages/games/bad-advice/README.md) | Listen to the shouted clues, operate each machine and accuse a liar. | Give advice in character, plant a flag and predict the accusation. | 63 |
+| [Teapot Tiptoe](../../packages/games/teapot-tiptoe/README.md) | Pop dust bunnies during the hide. Hunt the mice once the sheet lifts. | Scurry through the house, disguise, steal crumbs and haunt props. | 32 |
+| [Tiny Town Tantrum](../../packages/games/tiny-town-tantrum/README.md) | Stop the cars with a pat, swat or grab. | Drive, shield and deliver batteries to the plaza. | 32 |
+| [Duck Duck Splat](../../packages/games/duck-duck-splat/README.md) | Duck, swat and wipe away flying food. | Take turns at the counter, supply the chefs and try Splat Cam. | 32 |
 
-## Try it with no glasses (five minutes, one computer)
+The headset occupies a device seat. When the game calls your name, leave your phone in its seat and take the glasses. A room with 63 phones and one headset uses all 64 seats. The TV is a display. The smaller games keep one house, street grid or serving counter playable for everyone.
 
-```sh
-npm start
-```
+**For a first round** try Thin Air with one artist and two guessers. If your group likes to hide, try Teapot Tiptoe. The mice always have at least 45 seconds. Follow the dots to two purple pads and try a disguise to earn five seconds of quiet running. The TV stays under the dust sheet for the entire hide.
 
-1. Open `http://localhost:4317`. Under **Discover**, open **Wall Gremlins** (marked In progress), **Add to library**, **Play on this screen**. This window is the TV.
-2. Open a second browser window at the address under the QR code (or `http://localhost:4317/?join=CODE`). Type a name such as `Glasses`, **Join the room**, then **This device is the glasses → Stand-in headset (no XR)**.
-3. Back on the TV: **Start game**.
-4. In the stand-in window: move the mouse to aim, click to pinch. Right-drag or the arrow keys look around. The window is labelled **Stand-in headset · preview**.
+## Play without glasses
 
-With nobody on a phone, two computer gremlins play against you. To play the gremlin yourself, join from a phone (scan the code) and tap **I'm on a phone · Ready** before starting.
-
-## Try it with the glasses
-
-On the computer that hosts the party (it and the glasses must be on the same Wi-Fi):
+Start the usual local server, or use an isolated build on an unused port. The isolated commands keep other builds intact. Use a fresh build name for each build.
 
 ```sh
-npm start -- --https
+npm run build:isolated -- xr-night
+npm run serve:isolated -- xr-night 4410
 ```
 
-It prints, for example:
+1. On the TV, open `http://localhost:4410` and choose a game. Leave that tab open as the host.
+2. On another screen, or in a separate browser profile, join with the code and name this device **Glasses**. Expand **This device is the glasses** and choose **Stand-in headset (no XR)**. The room confirms this device before marking it ready.
+3. Other players scan the room QR code or choose **Join with a code**. On a phone choose **I’m on a phone · Ready**. When the glasses and players are ready, choose **Start game** on the TV.
+4. In the stand-in, move the mouse to point, click to pinch, hold to drag, and right-drag or use the arrow keys to look. WASD moves the head. R and F raise and lower it. On a touchscreen use one finger to point and pinch, two to look. Open **Stand-in headset** on this screen for game controls.
 
+If a page reloads, rejoin from the same browser profile. Check the room code and tap **Ready** again if prompted. **Back to picker** keeps the room together between games. One device can claim the headset at a time. To switch devices, unready that device and choose **Use as a phone instead**. The host can remove a disconnected seat.
+
+## Play with glasses
+
+Run the TV and glasses on the same local network. The headset browser needs WebXR, a trusted secure connection and permission to enter the requested session. Start the server with its HTTPS listener, for example on the isolated build above after stopping its previous serving process.
+
+```sh
+npm run serve:isolated -- xr-night 4410 --https
 ```
-Open the shared display: http://localhost:4317
-Phone join address: http://192.168.0.24:4317
-XR glasses (WebXR needs https): https://192.168.0.24:4318
-The certificate is self-signed and new: accept the browser's warning once on each device that uses https.
-```
 
-1. **TV:** `http://localhost:4317` → Wall Gremlins → Play on this screen. The lobby shows the https address for the glasses and the room code.
-2. **Phones:** scan the code as usual and tap **I'm on a phone · Ready**.
-3. **Glasses:** in Chrome on the glasses, open the https address (`https://192.168.0.24:4318` above).
-   - Chrome shows **"Your connection is not private"**, because the certificate is one this computer made for itself. Choose **Advanced → Proceed**. You do this once per device.
-   - PartyPlay opens. Choose **Join with a code**, enter the room code and a name (`Glasses`).
-   - The lobby offers **These are the glasses**. Pinch it. (If it offers only the phone button, open **This device is the glasses**.)
-4. **TV:** **Start game**.
-5. **Glasses:** the page now shows a large **Enter VR** button. Put the glasses on properly and pinch it. The first time, Chrome asks permission to use virtual reality (an AR game also asks for the camera). Allow it.
-6. You are in the maze. A card says whose turn it is; pinch to start. To leave, use the system's exit gesture or take the glasses off: the game pauses, and the page shows **Enter VR** again.
+1. Host the game on the TV over HTTP. The lobby shows the room code and the HTTPS address for glasses. Phones can use the normal join link.
+2. In the browser on the glasses, open the HTTPS address for this computer. The local certificate may need to be trusted on that device. See the options below.
+3. Join the room with a device name and choose **These are the glasses**. On a phone-shaped screen expand **This device is the glasses** to find **XR glasses**.
+4. Choose **Start game** on the TV. Put the glasses on and choose **Enter AR** or **Enter VR** on their page. Follow the permission prompt. After a denial the page shows a reason and offers the button again.
+5. Follow the placement or warm-up prompts for that game. The game announces when to pass the glasses. A hidden or interrupted session releases its input. Live play pauses after the game’s grace period. Return to the session, or enter again if it ended.
 
-If something refuses to start, the page on the glasses says why in a sentence (not https, permission blocked, no XR in this browser).
+**Teapot Tiptoe placement** starts when you look down at a clear spot. Hold your gaze there for three seconds or pinch once to set down the house. You can move and resize it before the hunt. If tracking drops, the mice and the game clock wait together. Look down to place the house again when you return.
+
+**On a slower device**, open **Settings** in the lobby and turn on **Use lighter 3D graphics** before starting. This only changes that screen. You can leave the TV on its normal setting while a phone or the glasses render fewer pixels. Changes during play take effect when the next game loads.
 
 ### The https option
 
@@ -65,43 +66,25 @@ If something refuses to start, the page on the glasses says why in a sentence (n
 
 The certificate is made once with `openssl` for `localhost`, `127.0.0.1` and this computer's network addresses, and reused until one of them changes or it is a week from expiring. To avoid the browser warning altogether, put a certificate your devices already trust in that directory under the same two file names. Without the flag nothing changes: no second listener, no certificate. The packaged local host (`local-host.ts`) does not have the option yet.
 
-## What was added to the platform
+## Integration notes
 
-| Addition | Where | Why |
-| --- | --- | --- |
-| `party-xr` | `packages/party-xr` (in the games repository) | Everything XR games share: entering a session, one input abstraction, the stand-in headset, in-world UI, the pose codec, the TV mirror, seats, turns, the flinch meter, sound, tools |
-| Per-seat scenes | `GameClientModule.sceneSeat`, `usesScene`, `round-runtime.tsx` | Only the TV and the headset seat mount a 3D scene; phones keep an ordinary 2D controller |
-| Held input during a session | `PartySession.immersive`, the `party-immersive` event in `main.tsx`, `mountThreeScene` | A headset's 2D page may report hidden while the session runs; its pose must keep flowing and its scene keep drawing |
-| https listener | `apps/party-server/src/tls.ts`, `app.ts`, `main.ts`, `serve-isolated.mjs`, `start-party.mjs`, `secureUrls` in `/api/addresses` | WebXR needs a secure page |
-| A test clock for the whole app | `PartyAppOptions.now` | The demo recorder steps time |
-| XR Lab | `packages/games/xr-lab`, registered only in QA builds | The smallest AR game on the foundation, for checks and as an example |
+- Set `xrHeadset: true` in the manifest and include the headset seat in `players.max`. Use the shared seat parser and start validator. The room reserves the last place for the headset even if the phones ready first.
+- The [shared XR package](../../packages/party-xr/README.md) owns the lobby, immersive session, stage, tracked input, mirror, turn handoff and recording tools. `GameClientModule.sceneSeat` selects which screens mount 3D. A phone may have its own scene or use ordinary DOM and canvas controls.
+- A whole evening runs inside one platform round so passing the glasses keeps the same session. Entering the platform results unmounts the game scene. For replay, ready the seats again.
+- The room sends held pose input while a session is active, even if the browser hides the 2D document. The test clock is opt-in. The normal server uses real time.
+- XR Lab is registered only in a QA build. Keep normal builds free of development fixtures.
 
-None of this changes an existing game: `sceneSeat` and `immersive` do nothing unless a game uses them, and https is off by default.
-
-**A whole evening is one platform round.** The shell unmounts a game's scene at results, which ends an XR session, so the wearer would have to re-enter after every turn. XR games therefore run their turns, recaps and final standings as phases of their own state (as Hijinks runs a night of minigames in one round), and offer their own **Play again** that starts a new evening in the same round. I weighed a platform change that would keep a session alive across rounds and decided against it: it needs a renderer that outlives the round runtime, which is a much larger change than these prototypes justify. After the platform's results screen, **Play again** starts a new round and the wearer pinches **Enter VR** once more.
-
-## Checks you can run
+## Repeat the checks
 
 ```sh
 node --import tsx --test packages/party-xr/tests/*.test.ts tests/xr-platform.test.ts tests/xr-room.test.ts
+export PLAYWRIGHT_CORE=~/.local/opt/pw/node_modules
+node packages/party-xr/tools/emulated-xr.mjs --port 4410 --https-port 4411 --game thin-air --out output/xr-night/emulated
+node --import tsx packages/games/wall-gremlins/tools/qa-room.mjs --build xr-night --mode room --port 4413 --out output/xr-night/gremlins
 ```
 
-In a browser (see the party-xr README for the flags that make software rendering usable). The first runs against an isolated build you are serving; the second starts the `wall-gremlins` isolated build itself, so build it first and do not serve it at the same time:
+The emulator check needs the HTTPS server above. The game check starts its own server on a separate port with a stepped clock. See each game’s guide for its full-room, replay and recording commands. Use isolated rooms and leave other sessions running.
 
-```sh
-PLAYWRIGHT_CORE=~/.local/opt/pw/node_modules node packages/party-xr/tools/emulated-xr.mjs --port 4410 --https-port 4411 --game wall-gremlins
-PLAYWRIGHT_CORE=~/.local/opt/pw/node_modules node --import tsx packages/games/wall-gremlins/tools/qa-flow.mjs --phones 2 --port 4413
-```
+## Still to check on hardware
 
-The first gives the headset page an emulated XR device and walks the real WebXR path: session start, stereo frames, head pose, hand pinch, glasses off and on, leaving and re-entering. The second plays a whole evening through the real pages with a stand-in headset, on a stepped clock; the game's README lists its other runs (alone, gentle rules, eight phones, phone layouts).
-
-## What only real glasses can tell us
-
-- **Whether the session starts.** The emulator implements the WebXR API; Chrome on Android XR may differ in permission prompts, required gestures or the features it grants.
-- **Frame rate in stereo.** The scenes are built to a strict budget (about thirty draw calls, no shadows, unlit materials), but no frame has been timed on a headset. Software rendering here says nothing about it.
-- **The pinch.** `select` from a hand pinch, the hand's pointing ray and the fingertip joints are standard WebXR, and the emulator confirms the code reads them. How steady the ray is, and whether the targets are large enough, needs a hand.
-- **Comfort and scale.** Blink-hopping, the size of the corridors, the distance and size of the in-world text.
-- **See-through blending.** On additive optics black is invisible. The UI kit switches to bright outlines there, untested.
-- **The 2D page during a session.** If Chrome reports the page hidden, held input still flows by design; whether timers and the socket keep their pace is unknown.
-- **Sound in the glasses**, and whether audio starts without another tap after entering.
-- **The certificate warning** on the glasses' browser, and whether it remembers the exception.
+Measure stereo frame rate, battery and thermal behavior, pinch stability, hand occlusion, reach, floor placement, text clarity on see-through optics, sound and comfort. Check that the actual browser grants the requested features and resumes after the glasses come off. Exercise supported Android phone sizes with two thumbs and rotation. An emulated session or a software-rendered browser cannot establish those results.

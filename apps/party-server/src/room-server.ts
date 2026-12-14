@@ -2,6 +2,7 @@ import { assertSerializable } from '../../../packages/party-contract/src/seriali
 export { assertSerializable } from '../../../packages/party-contract/src/serializable';
 import { SnapshotEncoder, snapshotForCursor, validateSnapshotCache, type SnapshotCursor } from '../../../packages/party-contract/src/snapshot-cache';
 import { FixedStepClock } from '../../../packages/party-runtime/src/fixed-step';
+import { isHeadsetSeat } from '../../../packages/party-xr/src/seats';
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
@@ -33,6 +34,7 @@ const listNames = (names: string[]) => names.length > 4 ? `${names.slice(0, 3).j
 function canonical(value: unknown): string { return JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a],[b]) => a.localeCompare(b))) : item); }
 export function validateManifest(manifest: GameManifest): void {
   assertSerializable(manifest);
+  if (manifest.xrHeadset !== undefined && (manifest.xrHeadset !== true || manifest.supportsSolo)) throw new Error('Invalid XR seat policy.');
   if (manifest.prepareTimeoutMs !== undefined && (!Number.isInteger(manifest.prepareTimeoutMs) || manifest.prepareTimeoutMs < 20000 || manifest.prepareTimeoutMs > 120000)) throw new Error('Invalid preparation timeout.');
   if (manifest.snapshotCache) validateSnapshotCache(manifest.snapshotCache);
   if (manifest.sessionControls && (!Array.isArray(manifest.sessionControls) || manifest.sessionControls.some(control => !['save', 'finish'].includes(control)) || new Set(manifest.sessionControls).size !== manifest.sessionControls.length)) throw new Error('Invalid session controls.');
@@ -40,12 +42,13 @@ export function validateManifest(manifest: GameManifest): void {
   if (sim && (manifest.timing !== 'realtime' || !Number.isInteger(sim.stepHz) || sim.stepHz < 15 || sim.stepHz > 120 || !Number.isInteger(sim.snapshotHz) || sim.snapshotHz < 1 || sim.snapshotHz > Math.min(30, sim.stepHz) || !Number.isInteger(sim.maxCatchUpSteps) || sim.maxCatchUpSteps < 1 || sim.maxCatchUpSteps > 12)) throw new Error('Invalid simulation profile.');
   if (manifest.contractVersion !== CONTRACT_VERSION || !/^[a-z]+(?:-[a-z]+)*$/.test(manifest.id) || !manifest.title || manifest.title.length > 80 || !manifest.description || manifest.description.length > 500 || manifest.assetBase !== `/games/${manifest.id}/` || !Array.isArray(manifest.modes) || manifest.modes.length !== 1 || manifest.modes[0] !== 'shared-display' || !Number.isInteger(manifest.players.min) || !Number.isInteger(manifest.players.max) || manifest.players.min < 1 || manifest.players.max > MAX_ROOM_PLAYERS || manifest.players.max < manifest.players.min || !['portrait','landscape','any'].includes(manifest.orientation.controller) || !['portrait','landscape','any'].includes(manifest.orientation.personalView) || !['turn-based','realtime'].includes(manifest.timing) || !Array.isArray(manifest.input) || !manifest.input.length || manifest.input.some(value => !['state','action'].includes(value)) || typeof manifest.privatePlayerViews !== 'boolean' || typeof manifest.supportsSolo !== 'boolean' || manifest.supportsSolo && manifest.players.min !== 1) throw new Error(`Invalid or unsupported manifest: ${manifest.id}`);
 }
-export function createRoomServer(server: Server, games: RegisteredGame[], options: { managed?: boolean; code?: string; now?: () => number; prepareTimeoutMs?: number; startDelayMs?: number; hostGraceMs?: number; heartbeatIntervalMs?: number; heartbeatTimeoutMs?: number; recoveryStore?: RecoveryStore; recoveryIntervalMs?: number; tickMs?: number; seed?: () => number } = {}) {
+export function createRoomServer(server: Server, games: RegisteredGame[], options: { managed?: boolean; code?: string; now?: () => number; stepped?: boolean; prepareTimeoutMs?: number; startDelayMs?: number; hostGraceMs?: number; heartbeatIntervalMs?: number; heartbeatTimeoutMs?: number; recoveryStore?: RecoveryStore; recoveryIntervalMs?: number; tickMs?: number; seed?: () => number } = {}) {
   for (const { actionLimits: limits } of games) if (limits && (!Number.isInteger(limits.perPlayer) || limits.perPlayer < (limits.history === 'window' ? 16 : 1) || limits.history !== undefined && limits.history !== 'window' || limits.perPlayer > 4096 || !Number.isInteger(limits.maxBytes) || limits.maxBytes < 1 || limits.maxBytes > MAX_MESSAGE_BYTES || limits.perPlayer * limits.maxBytes > 256 * MAX_MESSAGE_BYTES)) throw new Error('Invalid game action limits.');
   for (const game of games) { validateManifest(game.manifest); if (game.manifest.sessionControls?.includes('save') && (!game.rules.exportSave || !game.rules.loadSave) || game.manifest.sessionControls?.includes('finish') && !game.rules.finish) throw new Error('Missing session control hooks.'); assertSerializable(game.rules.validateSettings({})); }
   if (new Set(games.map(game => game.manifest.id)).size !== games.length) throw new Error('Duplicate game IDs.');
   const registry = new Map(games.map(game => [game.manifest.id, game]));
   const now = options.now ?? Date.now;
+  const scheduleNow = options.stepped ? now : () => performance.now();
   const identities = new Map<string, Identity>();
   const sockets = new Set<WebSocket>();
   const heartbeats = new WeakMap<WebSocket, { lastPing: number; waitingSince: number | null }>();
@@ -97,7 +100,7 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
   }
   function checkpoint(current: Round | null = round) {
     if (!options.recoveryStore || !current || current.state === null || !current.game.manifest.sessionControls?.includes('save')) return;
-    checkpointTimes.set(current, performance.now()); const owner = roomId;
+    checkpointTimes.set(current, scheduleNow()); const owner = roomId;
     let save: string;
     try { validateViews(current.game, current.state, current.id, current.players, phase === 'results' ? 'results' : 'playing'); save = serializeWorld(current); }
     catch (error) { queueMicrotask(() => { if (!closing && round === current) failRound(error); }); return; }
@@ -196,7 +199,7 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
     if (request.headers.origin) { try { if (new URL(request.headers.origin).host !== request.headers.host) { socket.close(1008, 'Use this server address.'); return; } } catch { socket.close(1008, 'Invalid origin'); return; } }
     if (sockets.size >= MAX_ROOM_SOCKETS) { socket.close(1013, 'Server connection limit'); return; }
     sockets.add(socket);
-    const heartbeat = { lastPing: performance.now(), waitingSince: null as number | null }; heartbeats.set(socket, heartbeat);
+    const heartbeat = { lastPing: scheduleNow(), waitingSince: null as number | null }; heartbeats.set(socket, heartbeat);
     socket.on('pong', () => { heartbeat.waitingSince = null; });
     let identity: Identity | null = null, windowAt = now(), messageCount = 0;
     const authenticationTimeout = setTimeout(() => { if (!identity) socket.close(1008, 'Join the room first'); }, 15000);
@@ -250,6 +253,7 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
             if (identity.ready) throw new Error('Tap Not ready before changing your choices.');
             if (Buffer.byteLength(JSON.stringify(message.payload ?? null)) > 2048) throw new Error('Lobby choice is too large.');
             const choice = selected.rules.parseLobbyChoice(message.payload, false); assertSerializable(choice);
+            if (selected.manifest.xrHeadset && isHeadsetSeat({ lobbyChoice: choice }) && players().some(p => p !== identity && isHeadsetSeat(p))) throw Error('Another device claimed the glasses. You can play on this phone.');
             if (Buffer.byteLength(JSON.stringify(choice)) > 2048) throw new Error('Lobby choice is too large.');
             identity.lobbyChoice = choice; broadcastRoom(); break;
           }
@@ -259,6 +263,10 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
             if (selected?.rules.parseLobbyChoice) {
               if (message.lobbyId !== lobbyId) throw new Error('This lobby has changed.');
               if (message.ready) selected.rules.parseLobbyChoice(identity.lobbyChoice, true);
+              if (message.ready && !identity.ready && selected.manifest.xrHeadset && !isHeadsetSeat(identity) &&
+                players().filter(p => p.ready && !isHeadsetSeat(p)).length >= selected.manifest.players.max - 1) {
+                throw Error('The phone seats are full. The last spot is for the glasses.');
+              }
             }
             identity.ready = message.ready; broadcastRoom(); break;
           case 'game.select': {
@@ -337,7 +345,7 @@ export function createRoomServer(server: Server, games: RegisteredGame[], option
     });
   });
   const timer = setInterval(() => {
-    const time = now(), scheduleTime = performance.now();
+    const time = now(), scheduleTime = scheduleNow();
     try {
       for (const socket of sockets) {
         const heartbeat = heartbeats.get(socket)!;

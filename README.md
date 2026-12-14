@@ -2,7 +2,7 @@
 
 Discovery, My Library and shared-room play.
 
-My Library starts empty; Discover offers curated sources and explicit Add actions. The nine original games live in the separate [partyplay-games repository](https://github.com/JoshTheMenace/partyplay-games), pinned here as the `game-modules` submodule. See [repository setup](docs/REPOSITORIES.md) and [catalog curation](catalog/README.md).
+In **Discover**, add games to **My Library**. The games live in the separate [partyplay-games repository](https://github.com/JoshTheMenace/partyplay-games), pinned here as the `game-modules` submodule. See [repository setup](docs/REPOSITORIES.md) and [catalog curation](catalog/README.md).
 
 ## Run
 
@@ -26,7 +26,7 @@ npm run build:isolated -- my-library-build
 npm run serve:isolated -- my-library-build 4360
 ```
 
-Open the printed address. Choose a game directly, or host a room and invite phones with its QR/code. A shared screen can be a laptop or TV. Solo and no-TV filters currently match Kart Party; the other eight games require a shared display and at least two players.
+Open the printed address. Choose a game directly or host a room and invite phones with its QR code. A shared screen can be a laptop or TV. In **Discover**, use the filters to find games you can play solo, without a TV or with XR glasses.
 
 ## Local host download
 
@@ -34,28 +34,34 @@ Open the printed address. Choose a game directly, or host a room and invite phon
 
 ## Games
 
-| Game | Players | Play style | Status |
-| --- | --- | --- | --- |
-| Kart Party | 1–10 | Solo or party kart racing; keyboard, touch and phone controllers | Playable |
-| Blockwild | 2–10 | Open-ended voxel sandbox; personal first-person views | Playable |
-| Kitchen Rush | 2–10 | Cooperative cooking across ten stages | Playable |
-| Hijinks | 2–10 | A night of party minigames: write, draw, bluff and vote for trophies | In development |
-| Trolley Court | 3–10 | Team card game: stack the tracks, plead with the Conductor, fewest deaths wins | In development |
+The [catalog](catalog/sources.json) lists 20 games. Each game’s page explains its controls and room size. To switch between games and keep the room together, the host can choose **Back to picker**. Players keep their seats and confirm when ready for the next game.
 
-Collection games share one room and preserve seats when switching games. Kart Party has its own race lobby and code on the same server at `/kart-party/`. Opening it from an existing collection room asks the host to close that room first. Its menu has an **All games** link back to the dashboard. The original external Kart Party checkout and its existing sessions remain untouched.
+### Play with XR glasses
+
+Choose **XR glasses** in Discover. One person wears the glasses and uses their hands. A TV mirrors the action and each phone has its own controls. You can try the games with a spare browser as a stand-in headset. The [XR guide](docs/party-platform/XR.md) has the setup steps, controls and hardware checklist.
+
+| Game | In the glasses | On phones | Up to |
+| --- | --- | --- | ---: |
+| Thin Air | Draw with glowing ink | Turn the sketch and guess the word | 63 phones |
+| Wall Gremlins | Escape the shifting house | Ambush the explorer from inside the walls | 63 phones |
+| Something’s Off | Spot changes on the shelves | Secretly alter the exhibits | 63 phones |
+| Bad Advice | Try the machines and call out a liar | Shout clues, bluff and vote | 63 phones |
+| Teapot Tiptoe | Find the disguised mice | Hide for at least 45 seconds, then steal crumbs | 32 phones |
+| Tiny Town Tantrum | Stop the cars | Dodge the giant and deliver batteries | 32 phones |
+| Duck Duck Splat | Dodge flying food | Run the kitchen and throw together | 32 phones |
 
 Phones need a network that can reach the laptop. Guest Wi-Fi isolation, VPNs and firewalls may block joining. Remote hosting is not provided. Saved seats support reconnect; a disconnected collection host has a two-minute grace period. Blockwild worlds autosave on the server every 30 seconds and before normal teardown. Latest and previous worlds can be resumed from the lobby after everyone taps Ready; host controls still download/import permanent copies. Files live in `output/world-saves`, or `PARTY_SAVE_ROOT` if set. Isolated QA builds use their own save directory unless explicitly overridden. Kitchen campaign stars are saved in the host browser.
 
 ## Structure
 
 - `apps/party-client`: dashboard, catalog, shared room and round UI.
-- `apps/party-server`: one HTTP server routing the collection and Kart Party protocols.
-- `packages/games/<id>`: eight collection modules with manifest, rules, UI and tests.
-- `packages/games/kart-party`: Kart Party adapter, racing engine, tests and public assets, together beside the other games.
-- `packages/party-*`: shared contracts, transport, UI and 3D support.
+- `apps/party-server`: HTTP, optional HTTPS and the shared WebSocket room server.
+- `packages/games/<id>`: game modules with manifests, rules, UI and tests.
+- `packages/games/kart-party`: Kart Party simulation, courses, renderer and controls.
+- `packages/party-*`: shared contracts, transport, UI, 3D and XR support.
 - `public/games/kart-party`: existing Kart fonts/music; other game assets live in their own folders.
 
-Catalog capabilities are derived from collection manifests and Kart's explicit entry. Search/filter logic stays separate from presentation. No game rules or hidden content are imported into the dashboard. The shared server dispatches WebSocket upgrades by exact route so both room systems can coexist.
+Installed room manifests determine player limits. Discovery metadata and search stay separate from the rules and private game content.
 
 ## Validate
 

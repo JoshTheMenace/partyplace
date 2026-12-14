@@ -1,5 +1,5 @@
 /** Catalog metadata is independent of the room/game runtime. */
-export type CatalogCapability = 'browser-play' | 'shared-display' | 'phone-controllers' | 'solo' | 'keyboard' | 'touch' | 'server-autosave' | 'host-browser-progress' | 'lan-only';
+export type CatalogCapability = 'browser-play' | 'shared-display' | 'xr-glasses' | 'phone-controllers' | 'solo' | 'keyboard' | 'touch' | 'server-autosave' | 'host-browser-progress' | 'lan-only';
 export type CatalogGame = {
   id: string; title: string; description: string; category: string;
   status: 'ready' | 'in-progress'; players: { min: number; max: number }; supportsSolo: boolean;
@@ -10,7 +10,7 @@ export type CatalogGame = {
 };
 export type CatalogSource = { id: string; name: string; description: string; games: CatalogGame[] };
 export const isCatalogId = (value: unknown): value is string => typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value);
-const capabilities: CatalogCapability[] = ['browser-play','shared-display','phone-controllers','solo','keyboard','touch','server-autosave','host-browser-progress','lan-only'];
+const capabilities: CatalogCapability[] = ['browser-play','shared-display','xr-glasses','phone-controllers','solo','keyboard','touch','server-autosave','host-browser-progress','lan-only'];
 function object(value: unknown): Record<string, any> { if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Expected an object'); return value; }
 function text(value: unknown, label: string, max = 2000): string { if (typeof value !== 'string' || !value.trim() || value.length > max) throw Error(`Invalid ${label}`); return value.trim(); }
 function id(value: unknown): string { if (!isCatalogId(value)) throw Error('Invalid id (use 1–40 lowercase letters, digits or hyphens)'); return value; }

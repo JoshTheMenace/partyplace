@@ -9,6 +9,7 @@ import './dashboard.css';
 
 const filters: { id: CatalogFilter; label: string; hint: string }[] = [
   { id: 'all', label: 'All games', hint: '' },
+  { id: 'xr', label: 'XR glasses', hint: 'One headset, a shared screen and phones. A spare screen can stand in for the glasses.' },
   { id: 'solo', label: 'Solo playable', hint: 'Play on your own.' },
   { id: 'shared-screen', label: 'Shared screen', hint: 'Everyone watches one laptop or TV and plays from their phones.' },
   { id: 'no-tv', label: 'No TV needed', hint: 'Plays right on this device. No second screen required.' },
@@ -18,7 +19,7 @@ const filters: { id: CatalogFilter; label: string; hint: string }[] = [
 ];
 type Tone = 'sun' | 'coral' | 'sky' | 'lime' | 'grape';
 const toneOf = (game: CatalogGame): Tone => game.id === 'kart-party' ? 'sun' : gameLooks[game.id]?.tone ?? 'sky';
-export const playersLabel = (game: CatalogGame) => game.players.min === game.players.max ? String(game.players.min) : `${game.players.min}–${game.players.max}`;
+export const playersLabel = (game: CatalogGame) => game.capabilities?.includes('xr-glasses') ? `1–${game.players.max - 1}` : game.players.min === game.players.max ? String(game.players.min) : `${game.players.min}–${game.players.max}`;
 
 export function FavoriteButton({ title, active, onToggle, large = false }: { title: string; active: boolean; onToggle(): void; large?: boolean }) {
   return <button type="button" className={`kp-fav ${large ? 'kp-fav-large' : ''}`} aria-pressed={active} aria-label={active ? `Remove ${title} from favorites` : `Add ${title} to favorites`} title={active ? 'In your favorites' : 'Add to favorites'} onClick={onToggle}>
@@ -30,7 +31,7 @@ export type GameCardProps = { game: CatalogGame; inRoom: boolean; spectator: boo
 /** One library card. Outside a room the title links to the shareable detail page; inside a room it opens the details modal. */
 export function GameCard({ game, inRoom, spectator, canPlay, onPlay, onOpen, favorite, onToggleFavorite, compact = false, discover = false }: GameCardProps) {
   const library = useLibrary();
-  const tone = toneOf(game), wipGame = game.status === 'in-progress';
+  const xr = game.capabilities?.includes('xr-glasses'), tone = toneOf(game), wipGame = game.status === 'in-progress';
   const title = !inRoom ? <Link route={{ view: 'game', id: game.id }} className="kp-library-title-link">{game.title}</Link> : onOpen ? <button type="button" className="kp-library-title-button" onClick={() => onOpen(game)}>{game.title}</button> : game.title;
   return <li className={`kp-library-card kp-library-tone-${tone} ${wipGame ? 'kp-library-card-wip' : ''} ${compact ? 'kp-library-card-compact' : ''}`}>
     <div className="kp-library-card-art"><CatalogArt game={game}/>
@@ -38,7 +39,7 @@ export function GameCard({ game, inRoom, spectator, canPlay, onPlay, onOpen, fav
       {!discover && <FavoriteButton title={game.title} active={favorite} onToggle={onToggleFavorite}/>}
     </div>
     <div className="kp-library-card-body">
-      <span className="kp-library-category">{game.category}</span>
+      <span className="kp-library-category">{xr ? 'XR glasses · Party' : game.category}</span>
       <h3>{title}</h3>
       <p className="kp-library-copy">{game.description}</p>
       {wipGame && !compact && <p className="kp-library-wip-note">In development. Play the latest build.</p>}
@@ -47,7 +48,7 @@ export function GameCard({ game, inRoom, spectator, canPlay, onPlay, onOpen, fav
         <li>{game.playTime}</li>
         {game.supportsSolo && <li>Solo OK</li>}
         {game.cooperative && <li>Co-op</li>}
-        {!compact && <li>{game.requiresSharedDisplay ? 'Shared screen + phones' : 'Any screen'}</li>}
+        {!compact && <li>{xr ? 'TV mirror' : game.requiresSharedDisplay ? 'Shared screen + phones' : 'Any screen'}</li>}
       </ul>
       {!inRoom && !compact && <p className="kp-library-controls">{game.controls.join(' · ')}</p>}
       <div className="kp-library-card-actions">
