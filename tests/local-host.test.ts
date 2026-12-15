@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
 import { mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +9,6 @@ import { join, resolve } from 'node:path';
 import { allowsLocalStop, authorizesLocalStop, createPartyApp } from '../apps/party-server/src/app';
 import { games } from '../apps/party-server/src/registry';
 import { freePort, layout, readInstance, resolveDataDir, runningInstance, startLocalHost, stopInstance, withStartupLock } from '../apps/party-server/src/local-host';
-const delay = (ms: number) => new Promise(done => setTimeout(done, ms));
 const temp = () => mkdtemp(join(tmpdir(), 'party-local-'));
 const TOKEN = 'a'.repeat(48);
 const request = (remoteAddress: string | undefined, headers: Record<string, string>) => ({ socket: { remoteAddress }, headers });
@@ -124,6 +124,8 @@ test('packaged app launches from its bundled runtime, serves games and catalog, 
   const launcher = resolve(app!, 'Contents/MacOS/PartyPlay'), stopper = resolve(app!, '../Stop PartyPlay.command');
   const env = { PATH: '/usr/bin:/bin', PARTY_DATA_DIR: join(dir, 'data'), PORT: String(port), PARTY_NO_OPEN: '1' }; // No Node, npm or repo on PATH; data isolated by PARTY_DATA_DIR.
   const child = spawn(launcher, [], { env, stdio: 'ignore' });
+  // The host can exit before the stop command finishes printing its confirmation.
+  const exited = new Promise<number | null>(done => child.once('exit', done));
   try {
     let health: { ok?: boolean; host?: string; games?: string[]; instanceId?: string } | null = null;
     for (let attempt = 0; attempt < 80 && !health; attempt++) { await delay(250); health = await fetch(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(500) }).then(r => r.json() as Promise<typeof health>).catch(() => null); }
@@ -147,7 +149,7 @@ test('packaged app launches from its bundled runtime, serves games and catalog, 
     await writeFile(paths.instance, JSON.stringify(record));
     const stop = spawn(stopper, [], { env }); let stopOut = ''; stop.stdout.on('data', chunk => { stopOut += chunk; });
     assert.equal(await new Promise<number | null>(done => stop.once('exit', done)), 0); assert.match(stopOut, /stopped/i);
-    const exit = await Promise.race([new Promise<string>(done => child.once('exit', () => done('exited'))), delay(5000).then(() => 'timeout')]);
-    assert.equal(exit, 'exited', 'process ended after verified stop'); assert.equal(existsSync(paths.instance), false);
+    const exit = await Promise.race([exited, delay(5000, 'timeout', { ref: false })]);
+    assert.equal(exit, 0, 'process ended cleanly after verified stop'); assert.equal(existsSync(paths.instance), false);
   } finally { if (child.exitCode === null) child.kill('SIGKILL'); await rm(dir, { recursive: true, force: true }); }
 });

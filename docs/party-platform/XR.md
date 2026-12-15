@@ -16,7 +16,7 @@ In **Discover**, select **XR glasses**, open a game, choose **Add to library**, 
 | [Tiny Town Tantrum](../../packages/games/tiny-town-tantrum/README.md) | Stop the cars with a pat, swat or grab. | Drive, shield and deliver batteries to the plaza. | 32 |
 | [Duck Duck Splat](../../packages/games/duck-duck-splat/README.md) | Duck, swat and wipe away flying food. | Take turns at the counter, supply the chefs and try Splat Cam. | 32 |
 
-The headset occupies a device seat. When the game calls your name, leave your phone in its seat and take the glasses. A room with 63 phones and one headset uses all 64 seats. The TV is a display. The smaller games keep one house, street grid or serving counter playable for everyone.
+The headset is a player’s seat. Whoever joins as the glasses wears them for the whole game and is scored with everyone else; no game asks a phone player to take them. To swap, finish the game and let the next person join as the glasses. A room with 63 phones and one headset uses all 64 seats. The TV is a display. The smaller games keep one house, street grid or serving counter playable for everyone.
 
 **For a first round** try Thin Air with one artist and two guessers. If your group likes to hide, try Teapot Tiptoe. The mice always have at least 45 seconds. Follow the dots to two purple pads and try a disguise to earn five seconds of quiet running. The TV stays under the dust sheet for the entire hide.
 
@@ -31,7 +31,7 @@ npm run serve:isolated -- xr-night 4410
 
 1. On the TV, open `http://localhost:4410` and choose a game. Keep that window visible as the host.
 2. Choose **Open stand-in setup** on the TV. In the new window, select **Join the room** and then **Stand-in headset (no XR)**. If a tab opens, drag it into its own window. Keep both windows visible while the game loads and aim in the stand-in window. For a group, keep private clues off the TV by joining with the room code on a separate device, expand **This device is the glasses** and choose **Stand-in headset (no XR)**.
-3. Solo, you can skip the phones. In a group, everyone including the first wearer joins on a phone. Scan the room QR code or choose **Join with a code**, then select **I’m on a phone · Ready**. When the glasses and players are ready, choose **Start game** on the TV.
+3. Whoever joins as the glasses is the player who wears them, for the whole game. Decide who that is before you start. Solo, you can skip the phones. In a group, everyone else joins on a phone. Scan the room QR code or choose **Join with a code**, then select **I’m on a phone · Ready**. When the glasses and players are ready, choose **Start game** on the TV.
 4. In the stand-in, move the mouse to point, click to pinch, hold to drag, and right-drag or use the arrow keys to look. WASD moves the head. R and F raise and lower it. On a touchscreen use one finger to point and pinch, two to look. Open **Stand-in headset** on this screen for game controls.
 
 If a page reloads, rejoin from the same browser profile. Check the room code and tap **Ready** again if prompted. **Back to picker** keeps the room together between games. One device can claim the headset at a time. To switch devices, unready that device and choose **Use as a phone instead**. The host can remove a disconnected seat.
@@ -48,7 +48,7 @@ npm run serve:isolated -- xr-night 4410 --https
 2. In the browser on the glasses, open the HTTPS address for this computer. The local certificate may need to be trusted on that device. See the options below.
 3. Join the room with a device name and choose **These are the glasses**. On a phone-shaped screen expand **This device is the glasses** to find **XR glasses**.
 4. Choose **Start game** on the TV. Put the glasses on and choose **Enter AR** or **Enter VR** on their page. Follow the permission prompt. After a denial the page shows a reason and offers the button again.
-5. Follow the placement or warm-up prompts for that game. The game announces when to pass the glasses. A hidden or interrupted session releases its input. Live play pauses after the game’s grace period. Return to the session, or enter again if it ended.
+5. Follow the placement or warm-up prompts for that game. The same player wears the glasses until the results. To change wearer, finish the game and have the next person take the glasses seat. A hidden or interrupted session releases its input. Live play pauses after the game’s grace period. Return to the session, or enter again if it ended.
 
 **Teapot Tiptoe placement** starts when you look down at a clear spot. Hold your gaze there for three seconds or pinch once to set down the house. You can move and resize it before the hunt. If tracking drops, the mice and the game clock wait together. Look down to place the house again when you return.
 

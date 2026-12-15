@@ -40,7 +40,7 @@ The [catalog](catalog/sources.json) lists 20 games. Each game’s page explains 
 
 ### Play with XR glasses
 
-Choose **XR glasses** in Discover. Solo, the glasses are enough. In a group, each player joins by phone, including the first wearer. The TV mirrors the game. To try it on one computer, choose **Open stand-in setup** in the TV lobby. Join in the new window, choose **Stand-in headset** and start the game on the TV. Keep both windows visible. The [XR guide](docs/party-platform/XR.md) has the setup steps, controls and hardware checklist.
+Choose **XR glasses** in Discover. Whoever joins as the glasses wears them for the whole game. Solo, the glasses are enough. In a group, everyone else joins by phone. The TV mirrors the game. To try it on one computer, choose **Open stand-in setup** in the TV lobby. Join in the new window, choose **Stand-in headset** and start the game on the TV. Keep both windows visible. The [XR guide](docs/party-platform/XR.md) has the setup steps, controls and hardware checklist.
 
 | Game | In the glasses | On phones | Up to |
 | --- | --- | --- | ---: |

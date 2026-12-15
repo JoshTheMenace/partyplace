@@ -312,7 +312,7 @@
           "capabilities": ["browser-play", "shared-display", "phone-controllers", "xr-glasses"],
           "category": "Party",
           "status": "ready",
-          "playTime": "10–30 min",
+          "playTime": "5–15 min",
           "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "haunted house", "traps", "jump scares", "flinch", "gremlins", "theatre", "Moonwick Conservatory", "escape", "big group"],
           "tags": ["haunted house", "traps", "jump scares", "flinch"]
         },
@@ -331,7 +331,7 @@
           "capabilities": ["browser-play", "shared-display", "phone-controllers", "xr-glasses"],
           "category": "Party",
           "status": "ready",
-          "playTime": "10–30 min",
+          "playTime": "5–15 min",
           "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "draw and guess", "air drawing", "drawing", "guessing", "words", "charades", "teams", "sketch", "big group"],
           "tags": ["draw and guess", "air drawing", "drawing", "guessing"]
         },
@@ -407,7 +407,7 @@
           "capabilities": ["browser-play", "shared-display", "phone-controllers", "xr-glasses"],
           "category": "Party",
           "status": "ready",
-          "playTime": "10–25 min",
+          "playTime": "5–15 min",
           "searchTerms": ["xr", "glasses", "ar", "vr", "headset", "hide and seek", "mice", "dollhouse", "castle", "toy shop", "hotel", "Grand Macaron", "ghosts", "disguise", "big group"],
           "tags": ["hide and seek", "mice", "dollhouse", "castle"]
         },
